@@ -1,0 +1,19 @@
+# --- Dependencias ---
+# Slim y otras librerías instaladas por Composer
+**/vendor/
+
+# --- Configuración y Secretos ---
+# Nunca subas tus credenciales de base de datos
+.env
+.env.local
+
+# --- Archivos de Sistema y Editores ---
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# --- Logs y Temporales ---
+# Si decides crear carpetas para logs o caché en el futuro
+/logs/*.log
+/tmp/
