@@ -1,62 +1,66 @@
-grammar GolampiGrammar;
+grammar Golampi;
 
-start   : pg* EOF
+start   : decl* EOF
         ;
 
-pg      : decl | stmt
-        ;
-
-decl    : 'var' ID (',' ID)* type? ('=' expr (',' expr)*)?      # VarDcl
-        | 'const' ID type '=' expr                              # ConstDcl
-        | 'var' ID arrayType ('=' arrayType arrayLiteral)?      # ArrayDcl
-        ;
-
-arrayType       : ('[' expr ']')+ type                          # ArrayType
+decl            : 'var' ID (',' ID)* type? ('=' expr (',' expr)*)?              # VarDcl
+                | 'const' ID type '=' expr                                      # ConstDcl
+                | 'func' ID '(' paramList? ')' returnTypeList? '{' stmt '}'     # FuncDcl
                 ;
 
-arrayLiteral    : '{' expr (',' expr)* '}'                      # ArrayLiteral
+paramList       : param (',' param)*
                 ;
 
-stmt    : expr                                                  # ExprStmt
-        | '{' pg* '}'                                           # BlockStmt
-        | 'if' expr stmt ('else' stmt)?                         # IfStmt
-        | 'switch' expr '{' case* '}'                           # SwitchStmt
-        | 'for' (forInit)? (';' expr)? (';' expr)?  stmt        # ForStmt
-        | 'continue'    							            # ContinueStmt
-        | 'break'    								            # BreakStmt
-        | 'return' args?    						            # ReturnStmt
+param           : ID type                                               # ValueParam
+                | ID '*' type                                           # RefParam
+                ;
+
+returnTypeList  : type (',' type)*
+                ;
+
+stmt            : expr                                                  # ExprStmt
+                | '{' inst* '}'                                         # BlockStmt
+                | 'if' expr stmt ('else' stmt)?                         # IfStmt
+                | 'switch' expr '{' case* '}'                           # SwitchStmt
+                | 'for' (forInit)? (';' expr)? (';' expr)?  stmt        # ForStmt
+                | 'continue'    					# ContinueStmt
+                | 'break'    						# BreakStmt
+                | 'return' expList?    		                        # ReturnStmt
+                ;
+
+inst    : decl | stmt
         ;
 
 forInit : decl | expr
         ;
 
-case    : 'case' expr (',' expr)* ':' stmt      # Case
+case    : 'case' expr (',' expr)* ':' stmt      # CaseAlt
         | 'default' ':' stmt                    # Default
         ;
 
 expr    : '-' expr                              # Negate
-    	| expr call+						    # Callee
+    	| expr call+			        # Callee
         | expr op=('*'|'/'|'%') expr            # MulDivMod
         | expr op=('+'|'-') expr                # AddSub
         | expr op=('<'|'>'|'<='|'>=') expr      # Relational
         | expr op=('=='|'!=') expr              # Equality
         | expr op='&&' expr                     # And
         | expr op='||' expr                     # Or
-        | <assoc=right> ID asgnOp expr          # Assign
+        | <assoc=right> expr asgnOp expr        # Assign
         | '(' expr ')'                          # Parens
         | INT                                   # Int
         | FLOAT                                 # Float
         | BOOL                                  # Bool
         | STRING                                # String
         | ID                                    # Id
+        | type? '{' expList? '}'                # ArrayLiteralExpr
         ;
 
-call    :'(' args? ')'	# FuncCall
-	    | '.' ID		# Get
-	    | '[' expr ']'	# ArrayAccess
+call    : '(' expList? ')'	                # FuncCall
+        | '[' expr ']'	                        # ArrayAccess
         ;
 
-args    : expr (',' expr)*
+expList : expr (',' expr)*
         ;
 
 asgnOp  : '='
@@ -66,12 +70,16 @@ asgnOp  : '='
         | '/='
         ;
 
-type    : 'int'
-        | 'float'
-        | 'bool'
-        | 'rune'
-        | 'string'
-        ; 
+primitive : 'int'
+          | 'float'
+          | 'bool'
+          | 'rune'
+          | 'string'  
+          ;
+
+type    : primitive
+        | ('[' expr ']')+ primitive             # ArrayTypeAlt
+        ;
 
 ID      : [a-zA-Z_][a-zA-Z0-9_]*
         ;
@@ -96,16 +104,3 @@ LINE_COMMENT    : '//' ~[\r\n]* -> channel(HIDDEN)
 
 BLOCK_COMMENT   : '/*' .*? '*/' -> channel(HIDDEN)
                 ;
-
-
-// start : funcDcl+ EOF
-//       ;
-
-// funcDcl : 'func' ID '(' paramList? ')' stmt
-//         ;
-
-// paramList : param (',' param)*
-//           ;
-
-// param : ID
-//       ;
