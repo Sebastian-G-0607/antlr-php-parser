@@ -23,10 +23,14 @@ readonly class RuneValue extends ValueWrapper {
 
     public function __construct(string $value) {
         if (mb_strlen($value) !== 1) {
-            throw new \InvalidArgumentException("Un Rune debe ser exactamente un carácter.");
+            throw new \InvalidArgumentException("A Rune must be exactly one character.");
         }
         $this->value = $value;
     }
 }
 
 readonly class VoidValue extends ValueWrapper {}
+
+readonly class FunctionValue extends ValueWrapper {
+    public function __construct(public Invocable $invocable, public string $name) {}
+}

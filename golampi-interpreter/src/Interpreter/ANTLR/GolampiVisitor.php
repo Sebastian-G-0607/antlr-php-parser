@@ -1,0 +1,445 @@
+<?php
+
+/*
+ * Generated from Golampi.g4 by ANTLR 4.13.2
+ */
+
+use Antlr\Antlr4\Runtime\Tree\ParseTreeVisitor;
+
+/**
+ * This interface defines a complete generic visitor for a parse tree produced by {@see GolampiParser}.
+ */
+interface GolampiVisitor extends ParseTreeVisitor
+{
+	/**
+	 * Visit a parse tree produced by {@see GolampiParser::start()}.
+	 *
+	 * @param Context\StartContext $context The parse tree.
+	 *
+	 * @return mixed The visitor result.
+	 */
+	public function visitStart(Context\StartContext $context);
+
+	/**
+	 * Visit a parse tree produced by the `VarDcl` labeled alternative
+	 * in {@see GolampiParser::decl()}.
+	 *
+	 * @param Context\VarDclContext $context The parse tree.
+	 *
+	 * @return mixed The visitor result.
+	 */
+	public function visitVarDcl(Context\VarDclContext $context);
+
+	/**
+	 * Visit a parse tree produced by the `ConstDcl` labeled alternative
+	 * in {@see GolampiParser::decl()}.
+	 *
+	 * @param Context\ConstDclContext $context The parse tree.
+	 *
+	 * @return mixed The visitor result.
+	 */
+	public function visitConstDcl(Context\ConstDclContext $context);
+
+	/**
+	 * Visit a parse tree produced by the `FuncDcl` labeled alternative
+	 * in {@see GolampiParser::decl()}.
+	 *
+	 * @param Context\FuncDclContext $context The parse tree.
+	 *
+	 * @return mixed The visitor result.
+	 */
+	public function visitFuncDcl(Context\FuncDclContext $context);
+
+	/**
+	 * Visit a parse tree produced by the `ShortVarDcl` labeled alternative
+	 * in {@see GolampiParser::decl()}.
+	 *
+	 * @param Context\ShortVarDclContext $context The parse tree.
+	 *
+	 * @return mixed The visitor result.
+	 */
+	public function visitShortVarDcl(Context\ShortVarDclContext $context);
+
+	/**
+	 * Visit a parse tree produced by {@see GolampiParser::paramList()}.
+	 *
+	 * @param Context\ParamListContext $context The parse tree.
+	 *
+	 * @return mixed The visitor result.
+	 */
+	public function visitParamList(Context\ParamListContext $context);
+
+	/**
+	 * Visit a parse tree produced by the `ValueParam` labeled alternative
+	 * in {@see GolampiParser::param()}.
+	 *
+	 * @param Context\ValueParamContext $context The parse tree.
+	 *
+	 * @return mixed The visitor result.
+	 */
+	public function visitValueParam(Context\ValueParamContext $context);
+
+	/**
+	 * Visit a parse tree produced by the `RefParam` labeled alternative
+	 * in {@see GolampiParser::param()}.
+	 *
+	 * @param Context\RefParamContext $context The parse tree.
+	 *
+	 * @return mixed The visitor result.
+	 */
+	public function visitRefParam(Context\RefParamContext $context);
+
+	/**
+	 * Visit a parse tree produced by {@see GolampiParser::returnTypeList()}.
+	 *
+	 * @param Context\ReturnTypeListContext $context The parse tree.
+	 *
+	 * @return mixed The visitor result.
+	 */
+	public function visitReturnTypeList(Context\ReturnTypeListContext $context);
+
+	/**
+	 * Visit a parse tree produced by the `ExprStmt` labeled alternative
+	 * in {@see GolampiParser::stmt()}.
+	 *
+	 * @param Context\ExprStmtContext $context The parse tree.
+	 *
+	 * @return mixed The visitor result.
+	 */
+	public function visitExprStmt(Context\ExprStmtContext $context);
+
+	/**
+	 * Visit a parse tree produced by the `BlockStmt` labeled alternative
+	 * in {@see GolampiParser::stmt()}.
+	 *
+	 * @param Context\BlockStmtContext $context The parse tree.
+	 *
+	 * @return mixed The visitor result.
+	 */
+	public function visitBlockStmt(Context\BlockStmtContext $context);
+
+	/**
+	 * Visit a parse tree produced by the `IfStmt` labeled alternative
+	 * in {@see GolampiParser::stmt()}.
+	 *
+	 * @param Context\IfStmtContext $context The parse tree.
+	 *
+	 * @return mixed The visitor result.
+	 */
+	public function visitIfStmt(Context\IfStmtContext $context);
+
+	/**
+	 * Visit a parse tree produced by the `SwitchStmt` labeled alternative
+	 * in {@see GolampiParser::stmt()}.
+	 *
+	 * @param Context\SwitchStmtContext $context The parse tree.
+	 *
+	 * @return mixed The visitor result.
+	 */
+	public function visitSwitchStmt(Context\SwitchStmtContext $context);
+
+	/**
+	 * Visit a parse tree produced by the `ForStmt` labeled alternative
+	 * in {@see GolampiParser::stmt()}.
+	 *
+	 * @param Context\ForStmtContext $context The parse tree.
+	 *
+	 * @return mixed The visitor result.
+	 */
+	public function visitForStmt(Context\ForStmtContext $context);
+
+	/**
+	 * Visit a parse tree produced by the `ContinueStmt` labeled alternative
+	 * in {@see GolampiParser::stmt()}.
+	 *
+	 * @param Context\ContinueStmtContext $context The parse tree.
+	 *
+	 * @return mixed The visitor result.
+	 */
+	public function visitContinueStmt(Context\ContinueStmtContext $context);
+
+	/**
+	 * Visit a parse tree produced by the `BreakStmt` labeled alternative
+	 * in {@see GolampiParser::stmt()}.
+	 *
+	 * @param Context\BreakStmtContext $context The parse tree.
+	 *
+	 * @return mixed The visitor result.
+	 */
+	public function visitBreakStmt(Context\BreakStmtContext $context);
+
+	/**
+	 * Visit a parse tree produced by the `ReturnStmt` labeled alternative
+	 * in {@see GolampiParser::stmt()}.
+	 *
+	 * @param Context\ReturnStmtContext $context The parse tree.
+	 *
+	 * @return mixed The visitor result.
+	 */
+	public function visitReturnStmt(Context\ReturnStmtContext $context);
+
+	/**
+	 * Visit a parse tree produced by {@see GolampiParser::inst()}.
+	 *
+	 * @param Context\InstContext $context The parse tree.
+	 *
+	 * @return mixed The visitor result.
+	 */
+	public function visitInst(Context\InstContext $context);
+
+	/**
+	 * Visit a parse tree produced by {@see GolampiParser::forInit()}.
+	 *
+	 * @param Context\ForInitContext $context The parse tree.
+	 *
+	 * @return mixed The visitor result.
+	 */
+	public function visitForInit(Context\ForInitContext $context);
+
+	/**
+	 * Visit a parse tree produced by the `CaseAlt` labeled alternative
+	 * in {@see GolampiParser::case()}.
+	 *
+	 * @param Context\CaseAltContext $context The parse tree.
+	 *
+	 * @return mixed The visitor result.
+	 */
+	public function visitCaseAlt(Context\CaseAltContext $context);
+
+	/**
+	 * Visit a parse tree produced by the `Default` labeled alternative
+	 * in {@see GolampiParser::case()}.
+	 *
+	 * @param Context\DefaultContext $context The parse tree.
+	 *
+	 * @return mixed The visitor result.
+	 */
+	public function visitDefault(Context\DefaultContext $context);
+
+	/**
+	 * Visit a parse tree produced by the `Callee` labeled alternative
+	 * in {@see GolampiParser::expr()}.
+	 *
+	 * @param Context\CalleeContext $context The parse tree.
+	 *
+	 * @return mixed The visitor result.
+	 */
+	public function visitCallee(Context\CalleeContext $context);
+
+	/**
+	 * Visit a parse tree produced by the `Or` labeled alternative
+	 * in {@see GolampiParser::expr()}.
+	 *
+	 * @param Context\OrContext $context The parse tree.
+	 *
+	 * @return mixed The visitor result.
+	 */
+	public function visitOr(Context\OrContext $context);
+
+	/**
+	 * Visit a parse tree produced by the `AddSub` labeled alternative
+	 * in {@see GolampiParser::expr()}.
+	 *
+	 * @param Context\AddSubContext $context The parse tree.
+	 *
+	 * @return mixed The visitor result.
+	 */
+	public function visitAddSub(Context\AddSubContext $context);
+
+	/**
+	 * Visit a parse tree produced by the `Parens` labeled alternative
+	 * in {@see GolampiParser::expr()}.
+	 *
+	 * @param Context\ParensContext $context The parse tree.
+	 *
+	 * @return mixed The visitor result.
+	 */
+	public function visitParens(Context\ParensContext $context);
+
+	/**
+	 * Visit a parse tree produced by the `Relational` labeled alternative
+	 * in {@see GolampiParser::expr()}.
+	 *
+	 * @param Context\RelationalContext $context The parse tree.
+	 *
+	 * @return mixed The visitor result.
+	 */
+	public function visitRelational(Context\RelationalContext $context);
+
+	/**
+	 * Visit a parse tree produced by the `String` labeled alternative
+	 * in {@see GolampiParser::expr()}.
+	 *
+	 * @param Context\StringContext $context The parse tree.
+	 *
+	 * @return mixed The visitor result.
+	 */
+	public function visitString(Context\StringContext $context);
+
+	/**
+	 * Visit a parse tree produced by the `Int` labeled alternative
+	 * in {@see GolampiParser::expr()}.
+	 *
+	 * @param Context\IntContext $context The parse tree.
+	 *
+	 * @return mixed The visitor result.
+	 */
+	public function visitInt(Context\IntContext $context);
+
+	/**
+	 * Visit a parse tree produced by the `Float` labeled alternative
+	 * in {@see GolampiParser::expr()}.
+	 *
+	 * @param Context\FloatContext $context The parse tree.
+	 *
+	 * @return mixed The visitor result.
+	 */
+	public function visitFloat(Context\FloatContext $context);
+
+	/**
+	 * Visit a parse tree produced by the `MulDivMod` labeled alternative
+	 * in {@see GolampiParser::expr()}.
+	 *
+	 * @param Context\MulDivModContext $context The parse tree.
+	 *
+	 * @return mixed The visitor result.
+	 */
+	public function visitMulDivMod(Context\MulDivModContext $context);
+
+	/**
+	 * Visit a parse tree produced by the `Bool` labeled alternative
+	 * in {@see GolampiParser::expr()}.
+	 *
+	 * @param Context\BoolContext $context The parse tree.
+	 *
+	 * @return mixed The visitor result.
+	 */
+	public function visitBool(Context\BoolContext $context);
+
+	/**
+	 * Visit a parse tree produced by the `And` labeled alternative
+	 * in {@see GolampiParser::expr()}.
+	 *
+	 * @param Context\AndContext $context The parse tree.
+	 *
+	 * @return mixed The visitor result.
+	 */
+	public function visitAnd(Context\AndContext $context);
+
+	/**
+	 * Visit a parse tree produced by the `ArrayLiteralExpr` labeled alternative
+	 * in {@see GolampiParser::expr()}.
+	 *
+	 * @param Context\ArrayLiteralExprContext $context The parse tree.
+	 *
+	 * @return mixed The visitor result.
+	 */
+	public function visitArrayLiteralExpr(Context\ArrayLiteralExprContext $context);
+
+	/**
+	 * Visit a parse tree produced by the `Assign` labeled alternative
+	 * in {@see GolampiParser::expr()}.
+	 *
+	 * @param Context\AssignContext $context The parse tree.
+	 *
+	 * @return mixed The visitor result.
+	 */
+	public function visitAssign(Context\AssignContext $context);
+
+	/**
+	 * Visit a parse tree produced by the `Negate` labeled alternative
+	 * in {@see GolampiParser::expr()}.
+	 *
+	 * @param Context\NegateContext $context The parse tree.
+	 *
+	 * @return mixed The visitor result.
+	 */
+	public function visitNegate(Context\NegateContext $context);
+
+	/**
+	 * Visit a parse tree produced by the `Id` labeled alternative
+	 * in {@see GolampiParser::expr()}.
+	 *
+	 * @param Context\IdContext $context The parse tree.
+	 *
+	 * @return mixed The visitor result.
+	 */
+	public function visitId(Context\IdContext $context);
+
+	/**
+	 * Visit a parse tree produced by the `Equality` labeled alternative
+	 * in {@see GolampiParser::expr()}.
+	 *
+	 * @param Context\EqualityContext $context The parse tree.
+	 *
+	 * @return mixed The visitor result.
+	 */
+	public function visitEquality(Context\EqualityContext $context);
+
+	/**
+	 * Visit a parse tree produced by the `FuncCall` labeled alternative
+	 * in {@see GolampiParser::call()}.
+	 *
+	 * @param Context\FuncCallContext $context The parse tree.
+	 *
+	 * @return mixed The visitor result.
+	 */
+	public function visitFuncCall(Context\FuncCallContext $context);
+
+	/**
+	 * Visit a parse tree produced by the `ArrayAccess` labeled alternative
+	 * in {@see GolampiParser::call()}.
+	 *
+	 * @param Context\ArrayAccessContext $context The parse tree.
+	 *
+	 * @return mixed The visitor result.
+	 */
+	public function visitArrayAccess(Context\ArrayAccessContext $context);
+
+	/**
+	 * Visit a parse tree produced by {@see GolampiParser::expList()}.
+	 *
+	 * @param Context\ExpListContext $context The parse tree.
+	 *
+	 * @return mixed The visitor result.
+	 */
+	public function visitExpList(Context\ExpListContext $context);
+
+	/**
+	 * Visit a parse tree produced by {@see GolampiParser::asgnOp()}.
+	 *
+	 * @param Context\AsgnOpContext $context The parse tree.
+	 *
+	 * @return mixed The visitor result.
+	 */
+	public function visitAsgnOp(Context\AsgnOpContext $context);
+
+	/**
+	 * Visit a parse tree produced by {@see GolampiParser::primitive()}.
+	 *
+	 * @param Context\PrimitiveContext $context The parse tree.
+	 *
+	 * @return mixed The visitor result.
+	 */
+	public function visitPrimitive(Context\PrimitiveContext $context);
+
+	/**
+	 * Visit a parse tree produced by the `PrimitiveType` labeled alternative
+	 * in {@see GolampiParser::type()}.
+	 *
+	 * @param Context\PrimitiveTypeContext $context The parse tree.
+	 *
+	 * @return mixed The visitor result.
+	 */
+	public function visitPrimitiveType(Context\PrimitiveTypeContext $context);
+
+	/**
+	 * Visit a parse tree produced by the `ArrayTypeAlt` labeled alternative
+	 * in {@see GolampiParser::type()}.
+	 *
+	 * @param Context\ArrayTypeAltContext $context The parse tree.
+	 *
+	 * @return mixed The visitor result.
+	 */
+	public function visitArrayTypeAlt(Context\ArrayTypeAltContext $context);
+}

@@ -1,0 +1,3010 @@
+<?php
+
+/*
+ * Generated from Golampi.g4 by ANTLR 4.13.2
+ */
+
+namespace {
+	use Antlr\Antlr4\Runtime\Atn\ATN;
+	use Antlr\Antlr4\Runtime\Atn\ATNDeserializer;
+	use Antlr\Antlr4\Runtime\Atn\ParserATNSimulator;
+	use Antlr\Antlr4\Runtime\Dfa\DFA;
+	use Antlr\Antlr4\Runtime\Error\Exceptions\FailedPredicateException;
+	use Antlr\Antlr4\Runtime\Error\Exceptions\NoViableAltException;
+	use Antlr\Antlr4\Runtime\PredictionContexts\PredictionContextCache;
+	use Antlr\Antlr4\Runtime\Error\Exceptions\RecognitionException;
+	use Antlr\Antlr4\Runtime\RuleContext;
+	use Antlr\Antlr4\Runtime\Token;
+	use Antlr\Antlr4\Runtime\TokenStream;
+	use Antlr\Antlr4\Runtime\Vocabulary;
+	use Antlr\Antlr4\Runtime\VocabularyImpl;
+	use Antlr\Antlr4\Runtime\RuntimeMetaData;
+	use Antlr\Antlr4\Runtime\Parser;
+
+	final class GolampiParser extends Parser
+	{
+		public const T__0 = 1, T__1 = 2, T__2 = 3, T__3 = 4, T__4 = 5, T__5 = 6, 
+               T__6 = 7, T__7 = 8, T__8 = 9, T__9 = 10, T__10 = 11, T__11 = 12, 
+               T__12 = 13, T__13 = 14, T__14 = 15, T__15 = 16, T__16 = 17, 
+               T__17 = 18, T__18 = 19, T__19 = 20, T__20 = 21, T__21 = 22, 
+               T__22 = 23, T__23 = 24, T__24 = 25, T__25 = 26, T__26 = 27, 
+               T__27 = 28, T__28 = 29, T__29 = 30, T__30 = 31, T__31 = 32, 
+               T__32 = 33, T__33 = 34, T__34 = 35, T__35 = 36, T__36 = 37, 
+               T__37 = 38, T__38 = 39, T__39 = 40, T__40 = 41, T__41 = 42, 
+               T__42 = 43, T__43 = 44, ID = 45, INT = 46, FLOAT = 47, BOOL = 48, 
+               STRING = 49, WS = 50, LINE_COMMENT = 51, BLOCK_COMMENT = 52;
+
+		public const RULE_start = 0, RULE_decl = 1, RULE_paramList = 2, RULE_param = 3, 
+               RULE_returnTypeList = 4, RULE_stmt = 5, RULE_inst = 6, RULE_forInit = 7, 
+               RULE_case = 8, RULE_expr = 9, RULE_call = 10, RULE_expList = 11, 
+               RULE_asgnOp = 12, RULE_primitive = 13, RULE_type = 14;
+
+		/**
+		 * @var array<string>
+		 */
+		public const RULE_NAMES = [
+			'start', 'decl', 'paramList', 'param', 'returnTypeList', 'stmt', 'inst', 
+			'forInit', 'case', 'expr', 'call', 'expList', 'asgnOp', 'primitive', 
+			'type'
+		];
+
+		/**
+		 * @var array<string|null>
+		 */
+		private const LITERAL_NAMES = [
+		    null, "'var'", "','", "'='", "'const'", "'func'", "'('", "')'", "'{'", 
+		    "'}'", "'*'", "'if'", "'else'", "'switch'", "'for'", "';'", "'continue'", 
+		    "'break'", "'return'", "'case'", "':'", "'default'", "'-'", "'/'", 
+		    "'%'", "'+'", "'<'", "'>'", "'<='", "'>='", "'=='", "'!='", "'&&'", 
+		    "'||'", "'['", "']'", "'+='", "'-='", "'*='", "'/='", "'int'", "'float'", 
+		    "'bool'", "'rune'", "'string'"
+		];
+
+		/**
+		 * @var array<string>
+		 */
+		private const SYMBOLIC_NAMES = [
+		    null, null, null, null, null, null, null, null, null, null, null, 
+		    null, null, null, null, null, null, null, null, null, null, null, 
+		    null, null, null, null, null, null, null, null, null, null, null, 
+		    null, null, null, null, null, null, null, null, null, null, null, 
+		    null, "ID", "INT", "FLOAT", "BOOL", "STRING", "WS", "LINE_COMMENT", 
+		    "BLOCK_COMMENT"
+		];
+
+		private const SERIALIZED_ATN =
+			[4, 1, 52, 287, 2, 0, 7, 0, 2, 1, 7, 1, 2, 2, 7, 2, 2, 3, 7, 3, 2, 4, 
+		    7, 4, 2, 5, 7, 5, 2, 6, 7, 6, 2, 7, 7, 7, 2, 8, 7, 8, 2, 9, 7, 9, 
+		    2, 10, 7, 10, 2, 11, 7, 11, 2, 12, 7, 12, 2, 13, 7, 13, 2, 14, 7, 
+		    14, 1, 0, 4, 0, 32, 8, 0, 11, 0, 12, 0, 33, 1, 0, 1, 0, 1, 1, 1, 1, 
+		    1, 1, 1, 1, 5, 1, 42, 8, 1, 10, 1, 12, 1, 45, 9, 1, 1, 1, 1, 1, 1, 
+		    1, 1, 1, 1, 1, 5, 1, 52, 8, 1, 10, 1, 12, 1, 55, 9, 1, 3, 1, 57, 8, 
+		    1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 3, 
+		    1, 69, 8, 1, 1, 1, 1, 1, 3, 1, 73, 8, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 
+		    1, 1, 1, 1, 1, 5, 1, 82, 8, 1, 10, 1, 12, 1, 85, 9, 1, 1, 1, 1, 1, 
+		    1, 1, 1, 1, 5, 1, 91, 8, 1, 10, 1, 12, 1, 94, 9, 1, 3, 1, 96, 8, 1, 
+		    3, 1, 98, 8, 1, 1, 2, 1, 2, 1, 2, 5, 2, 103, 8, 2, 10, 2, 12, 2, 106, 
+		    9, 2, 1, 3, 1, 3, 1, 3, 1, 3, 1, 3, 3, 3, 113, 8, 3, 1, 4, 1, 4, 1, 
+		    4, 5, 4, 118, 8, 4, 10, 4, 12, 4, 121, 9, 4, 1, 5, 1, 5, 1, 5, 5, 
+		    5, 126, 8, 5, 10, 5, 12, 5, 129, 9, 5, 1, 5, 1, 5, 1, 5, 1, 5, 1, 
+		    5, 1, 5, 3, 5, 137, 8, 5, 1, 5, 1, 5, 1, 5, 1, 5, 5, 5, 143, 8, 5, 
+		    10, 5, 12, 5, 146, 9, 5, 1, 5, 1, 5, 1, 5, 1, 5, 3, 5, 152, 8, 5, 
+		    1, 5, 1, 5, 3, 5, 156, 8, 5, 1, 5, 1, 5, 3, 5, 160, 8, 5, 1, 5, 1, 
+		    5, 1, 5, 1, 5, 1, 5, 3, 5, 167, 8, 5, 3, 5, 169, 8, 5, 1, 6, 1, 6, 
+		    3, 6, 173, 8, 6, 1, 7, 1, 7, 3, 7, 177, 8, 7, 1, 8, 1, 8, 1, 8, 1, 
+		    8, 5, 8, 183, 8, 8, 10, 8, 12, 8, 186, 9, 8, 1, 8, 1, 8, 1, 8, 1, 
+		    8, 1, 8, 1, 8, 3, 8, 194, 8, 8, 1, 9, 1, 9, 1, 9, 1, 9, 1, 9, 1, 9, 
+		    1, 9, 1, 9, 1, 9, 1, 9, 1, 9, 1, 9, 1, 9, 3, 9, 209, 8, 9, 1, 9, 1, 
+		    9, 3, 9, 213, 8, 9, 1, 9, 3, 9, 216, 8, 9, 1, 9, 1, 9, 1, 9, 1, 9, 
+		    1, 9, 1, 9, 1, 9, 1, 9, 1, 9, 1, 9, 1, 9, 1, 9, 1, 9, 1, 9, 1, 9, 
+		    1, 9, 1, 9, 1, 9, 1, 9, 1, 9, 1, 9, 1, 9, 1, 9, 1, 9, 4, 9, 242, 8, 
+		    9, 11, 9, 12, 9, 243, 5, 9, 246, 8, 9, 10, 9, 12, 9, 249, 9, 9, 1, 
+		    10, 1, 10, 3, 10, 253, 8, 10, 1, 10, 1, 10, 1, 10, 1, 10, 1, 10, 3, 
+		    10, 260, 8, 10, 1, 11, 1, 11, 1, 11, 5, 11, 265, 8, 11, 10, 11, 12, 
+		    11, 268, 9, 11, 1, 12, 1, 12, 1, 13, 1, 13, 1, 14, 1, 14, 1, 14, 1, 
+		    14, 1, 14, 4, 14, 279, 8, 14, 11, 14, 12, 14, 280, 1, 14, 1, 14, 3, 
+		    14, 285, 8, 14, 1, 14, 0, 1, 18, 15, 0, 2, 4, 6, 8, 10, 12, 14, 16, 
+		    18, 20, 22, 24, 26, 28, 0, 6, 2, 0, 10, 10, 23, 24, 2, 0, 22, 22, 
+		    25, 25, 1, 0, 26, 29, 1, 0, 30, 31, 2, 0, 3, 3, 36, 39, 1, 0, 40, 
+		    44, 327, 0, 31, 1, 0, 0, 0, 2, 97, 1, 0, 0, 0, 4, 99, 1, 0, 0, 0, 
+		    6, 112, 1, 0, 0, 0, 8, 114, 1, 0, 0, 0, 10, 168, 1, 0, 0, 0, 12, 172, 
+		    1, 0, 0, 0, 14, 176, 1, 0, 0, 0, 16, 193, 1, 0, 0, 0, 18, 215, 1, 
+		    0, 0, 0, 20, 259, 1, 0, 0, 0, 22, 261, 1, 0, 0, 0, 24, 269, 1, 0, 
+		    0, 0, 26, 271, 1, 0, 0, 0, 28, 284, 1, 0, 0, 0, 30, 32, 3, 2, 1, 0, 
+		    31, 30, 1, 0, 0, 0, 32, 33, 1, 0, 0, 0, 33, 31, 1, 0, 0, 0, 33, 34, 
+		    1, 0, 0, 0, 34, 35, 1, 0, 0, 0, 35, 36, 5, 0, 0, 1, 36, 1, 1, 0, 0, 
+		    0, 37, 38, 5, 1, 0, 0, 38, 43, 5, 45, 0, 0, 39, 40, 5, 2, 0, 0, 40, 
+		    42, 5, 45, 0, 0, 41, 39, 1, 0, 0, 0, 42, 45, 1, 0, 0, 0, 43, 41, 1, 
+		    0, 0, 0, 43, 44, 1, 0, 0, 0, 44, 46, 1, 0, 0, 0, 45, 43, 1, 0, 0, 
+		    0, 46, 56, 3, 28, 14, 0, 47, 48, 5, 3, 0, 0, 48, 53, 3, 18, 9, 0, 
+		    49, 50, 5, 2, 0, 0, 50, 52, 3, 18, 9, 0, 51, 49, 1, 0, 0, 0, 52, 55, 
+		    1, 0, 0, 0, 53, 51, 1, 0, 0, 0, 53, 54, 1, 0, 0, 0, 54, 57, 1, 0, 
+		    0, 0, 55, 53, 1, 0, 0, 0, 56, 47, 1, 0, 0, 0, 56, 57, 1, 0, 0, 0, 
+		    57, 98, 1, 0, 0, 0, 58, 59, 5, 4, 0, 0, 59, 60, 5, 45, 0, 0, 60, 61, 
+		    3, 28, 14, 0, 61, 62, 5, 3, 0, 0, 62, 63, 3, 18, 9, 0, 63, 98, 1, 
+		    0, 0, 0, 64, 65, 5, 5, 0, 0, 65, 66, 5, 45, 0, 0, 66, 68, 5, 6, 0, 
+		    0, 67, 69, 3, 4, 2, 0, 68, 67, 1, 0, 0, 0, 68, 69, 1, 0, 0, 0, 69, 
+		    70, 1, 0, 0, 0, 70, 72, 5, 7, 0, 0, 71, 73, 3, 8, 4, 0, 72, 71, 1, 
+		    0, 0, 0, 72, 73, 1, 0, 0, 0, 73, 74, 1, 0, 0, 0, 74, 75, 5, 8, 0, 
+		    0, 75, 76, 3, 10, 5, 0, 76, 77, 5, 9, 0, 0, 77, 98, 1, 0, 0, 0, 78, 
+		    83, 5, 45, 0, 0, 79, 80, 5, 2, 0, 0, 80, 82, 5, 45, 0, 0, 81, 79, 
+		    1, 0, 0, 0, 82, 85, 1, 0, 0, 0, 83, 81, 1, 0, 0, 0, 83, 84, 1, 0, 
+		    0, 0, 84, 95, 1, 0, 0, 0, 85, 83, 1, 0, 0, 0, 86, 87, 5, 3, 0, 0, 
+		    87, 92, 3, 18, 9, 0, 88, 89, 5, 2, 0, 0, 89, 91, 3, 18, 9, 0, 90, 
+		    88, 1, 0, 0, 0, 91, 94, 1, 0, 0, 0, 92, 90, 1, 0, 0, 0, 92, 93, 1, 
+		    0, 0, 0, 93, 96, 1, 0, 0, 0, 94, 92, 1, 0, 0, 0, 95, 86, 1, 0, 0, 
+		    0, 95, 96, 1, 0, 0, 0, 96, 98, 1, 0, 0, 0, 97, 37, 1, 0, 0, 0, 97, 
+		    58, 1, 0, 0, 0, 97, 64, 1, 0, 0, 0, 97, 78, 1, 0, 0, 0, 98, 3, 1, 
+		    0, 0, 0, 99, 104, 3, 6, 3, 0, 100, 101, 5, 2, 0, 0, 101, 103, 3, 6, 
+		    3, 0, 102, 100, 1, 0, 0, 0, 103, 106, 1, 0, 0, 0, 104, 102, 1, 0, 
+		    0, 0, 104, 105, 1, 0, 0, 0, 105, 5, 1, 0, 0, 0, 106, 104, 1, 0, 0, 
+		    0, 107, 108, 5, 45, 0, 0, 108, 113, 3, 28, 14, 0, 109, 110, 5, 45, 
+		    0, 0, 110, 111, 5, 10, 0, 0, 111, 113, 3, 28, 14, 0, 112, 107, 1, 
+		    0, 0, 0, 112, 109, 1, 0, 0, 0, 113, 7, 1, 0, 0, 0, 114, 119, 3, 28, 
+		    14, 0, 115, 116, 5, 2, 0, 0, 116, 118, 3, 28, 14, 0, 117, 115, 1, 
+		    0, 0, 0, 118, 121, 1, 0, 0, 0, 119, 117, 1, 0, 0, 0, 119, 120, 1, 
+		    0, 0, 0, 120, 9, 1, 0, 0, 0, 121, 119, 1, 0, 0, 0, 122, 169, 3, 18, 
+		    9, 0, 123, 127, 5, 8, 0, 0, 124, 126, 3, 12, 6, 0, 125, 124, 1, 0, 
+		    0, 0, 126, 129, 1, 0, 0, 0, 127, 125, 1, 0, 0, 0, 127, 128, 1, 0, 
+		    0, 0, 128, 130, 1, 0, 0, 0, 129, 127, 1, 0, 0, 0, 130, 169, 5, 9, 
+		    0, 0, 131, 132, 5, 11, 0, 0, 132, 133, 3, 18, 9, 0, 133, 136, 3, 10, 
+		    5, 0, 134, 135, 5, 12, 0, 0, 135, 137, 3, 10, 5, 0, 136, 134, 1, 0, 
+		    0, 0, 136, 137, 1, 0, 0, 0, 137, 169, 1, 0, 0, 0, 138, 139, 5, 13, 
+		    0, 0, 139, 140, 3, 18, 9, 0, 140, 144, 5, 8, 0, 0, 141, 143, 3, 16, 
+		    8, 0, 142, 141, 1, 0, 0, 0, 143, 146, 1, 0, 0, 0, 144, 142, 1, 0, 
+		    0, 0, 144, 145, 1, 0, 0, 0, 145, 147, 1, 0, 0, 0, 146, 144, 1, 0, 
+		    0, 0, 147, 148, 5, 9, 0, 0, 148, 169, 1, 0, 0, 0, 149, 151, 5, 14, 
+		    0, 0, 150, 152, 3, 14, 7, 0, 151, 150, 1, 0, 0, 0, 151, 152, 1, 0, 
+		    0, 0, 152, 155, 1, 0, 0, 0, 153, 154, 5, 15, 0, 0, 154, 156, 3, 18, 
+		    9, 0, 155, 153, 1, 0, 0, 0, 155, 156, 1, 0, 0, 0, 156, 159, 1, 0, 
+		    0, 0, 157, 158, 5, 15, 0, 0, 158, 160, 3, 18, 9, 0, 159, 157, 1, 0, 
+		    0, 0, 159, 160, 1, 0, 0, 0, 160, 161, 1, 0, 0, 0, 161, 169, 3, 10, 
+		    5, 0, 162, 169, 5, 16, 0, 0, 163, 169, 5, 17, 0, 0, 164, 166, 5, 18, 
+		    0, 0, 165, 167, 3, 22, 11, 0, 166, 165, 1, 0, 0, 0, 166, 167, 1, 0, 
+		    0, 0, 167, 169, 1, 0, 0, 0, 168, 122, 1, 0, 0, 0, 168, 123, 1, 0, 
+		    0, 0, 168, 131, 1, 0, 0, 0, 168, 138, 1, 0, 0, 0, 168, 149, 1, 0, 
+		    0, 0, 168, 162, 1, 0, 0, 0, 168, 163, 1, 0, 0, 0, 168, 164, 1, 0, 
+		    0, 0, 169, 11, 1, 0, 0, 0, 170, 173, 3, 2, 1, 0, 171, 173, 3, 10, 
+		    5, 0, 172, 170, 1, 0, 0, 0, 172, 171, 1, 0, 0, 0, 173, 13, 1, 0, 0, 
+		    0, 174, 177, 3, 2, 1, 0, 175, 177, 3, 18, 9, 0, 176, 174, 1, 0, 0, 
+		    0, 176, 175, 1, 0, 0, 0, 177, 15, 1, 0, 0, 0, 178, 179, 5, 19, 0, 
+		    0, 179, 184, 3, 18, 9, 0, 180, 181, 5, 2, 0, 0, 181, 183, 3, 18, 9, 
+		    0, 182, 180, 1, 0, 0, 0, 183, 186, 1, 0, 0, 0, 184, 182, 1, 0, 0, 
+		    0, 184, 185, 1, 0, 0, 0, 185, 187, 1, 0, 0, 0, 186, 184, 1, 0, 0, 
+		    0, 187, 188, 5, 20, 0, 0, 188, 189, 3, 10, 5, 0, 189, 194, 1, 0, 0, 
+		    0, 190, 191, 5, 21, 0, 0, 191, 192, 5, 20, 0, 0, 192, 194, 3, 10, 
+		    5, 0, 193, 178, 1, 0, 0, 0, 193, 190, 1, 0, 0, 0, 194, 17, 1, 0, 0, 
+		    0, 195, 196, 6, 9, -1, 0, 196, 197, 5, 22, 0, 0, 197, 216, 3, 18, 
+		    9, 16, 198, 199, 5, 6, 0, 0, 199, 200, 3, 18, 9, 0, 200, 201, 5, 7, 
+		    0, 0, 201, 216, 1, 0, 0, 0, 202, 216, 5, 46, 0, 0, 203, 216, 5, 47, 
+		    0, 0, 204, 216, 5, 48, 0, 0, 205, 216, 5, 49, 0, 0, 206, 216, 5, 45, 
+		    0, 0, 207, 209, 3, 28, 14, 0, 208, 207, 1, 0, 0, 0, 208, 209, 1, 0, 
+		    0, 0, 209, 210, 1, 0, 0, 0, 210, 212, 5, 8, 0, 0, 211, 213, 3, 22, 
+		    11, 0, 212, 211, 1, 0, 0, 0, 212, 213, 1, 0, 0, 0, 213, 214, 1, 0, 
+		    0, 0, 214, 216, 5, 9, 0, 0, 215, 195, 1, 0, 0, 0, 215, 198, 1, 0, 
+		    0, 0, 215, 202, 1, 0, 0, 0, 215, 203, 1, 0, 0, 0, 215, 204, 1, 0, 
+		    0, 0, 215, 205, 1, 0, 0, 0, 215, 206, 1, 0, 0, 0, 215, 208, 1, 0, 
+		    0, 0, 216, 247, 1, 0, 0, 0, 217, 218, 10, 14, 0, 0, 218, 219, 7, 0, 
+		    0, 0, 219, 246, 3, 18, 9, 15, 220, 221, 10, 13, 0, 0, 221, 222, 7, 
+		    1, 0, 0, 222, 246, 3, 18, 9, 14, 223, 224, 10, 12, 0, 0, 224, 225, 
+		    7, 2, 0, 0, 225, 246, 3, 18, 9, 13, 226, 227, 10, 11, 0, 0, 227, 228, 
+		    7, 3, 0, 0, 228, 246, 3, 18, 9, 12, 229, 230, 10, 10, 0, 0, 230, 231, 
+		    5, 32, 0, 0, 231, 246, 3, 18, 9, 11, 232, 233, 10, 9, 0, 0, 233, 234, 
+		    5, 33, 0, 0, 234, 246, 3, 18, 9, 10, 235, 236, 10, 8, 0, 0, 236, 237, 
+		    3, 24, 12, 0, 237, 238, 3, 18, 9, 8, 238, 246, 1, 0, 0, 0, 239, 241, 
+		    10, 15, 0, 0, 240, 242, 3, 20, 10, 0, 241, 240, 1, 0, 0, 0, 242, 243, 
+		    1, 0, 0, 0, 243, 241, 1, 0, 0, 0, 243, 244, 1, 0, 0, 0, 244, 246, 
+		    1, 0, 0, 0, 245, 217, 1, 0, 0, 0, 245, 220, 1, 0, 0, 0, 245, 223, 
+		    1, 0, 0, 0, 245, 226, 1, 0, 0, 0, 245, 229, 1, 0, 0, 0, 245, 232, 
+		    1, 0, 0, 0, 245, 235, 1, 0, 0, 0, 245, 239, 1, 0, 0, 0, 246, 249, 
+		    1, 0, 0, 0, 247, 245, 1, 0, 0, 0, 247, 248, 1, 0, 0, 0, 248, 19, 1, 
+		    0, 0, 0, 249, 247, 1, 0, 0, 0, 250, 252, 5, 6, 0, 0, 251, 253, 3, 
+		    22, 11, 0, 252, 251, 1, 0, 0, 0, 252, 253, 1, 0, 0, 0, 253, 254, 1, 
+		    0, 0, 0, 254, 260, 5, 7, 0, 0, 255, 256, 5, 34, 0, 0, 256, 257, 3, 
+		    18, 9, 0, 257, 258, 5, 35, 0, 0, 258, 260, 1, 0, 0, 0, 259, 250, 1, 
+		    0, 0, 0, 259, 255, 1, 0, 0, 0, 260, 21, 1, 0, 0, 0, 261, 266, 3, 18, 
+		    9, 0, 262, 263, 5, 2, 0, 0, 263, 265, 3, 18, 9, 0, 264, 262, 1, 0, 
+		    0, 0, 265, 268, 1, 0, 0, 0, 266, 264, 1, 0, 0, 0, 266, 267, 1, 0, 
+		    0, 0, 267, 23, 1, 0, 0, 0, 268, 266, 1, 0, 0, 0, 269, 270, 7, 4, 0, 
+		    0, 270, 25, 1, 0, 0, 0, 271, 272, 7, 5, 0, 0, 272, 27, 1, 0, 0, 0, 
+		    273, 285, 3, 26, 13, 0, 274, 275, 5, 34, 0, 0, 275, 276, 3, 18, 9, 
+		    0, 276, 277, 5, 35, 0, 0, 277, 279, 1, 0, 0, 0, 278, 274, 1, 0, 0, 
+		    0, 279, 280, 1, 0, 0, 0, 280, 278, 1, 0, 0, 0, 280, 281, 1, 0, 0, 
+		    0, 281, 282, 1, 0, 0, 0, 282, 283, 3, 26, 13, 0, 283, 285, 1, 0, 0, 
+		    0, 284, 273, 1, 0, 0, 0, 284, 278, 1, 0, 0, 0, 285, 29, 1, 0, 0, 0, 
+		    36, 33, 43, 53, 56, 68, 72, 83, 92, 95, 97, 104, 112, 119, 127, 136, 
+		    144, 151, 155, 159, 166, 168, 172, 176, 184, 193, 208, 212, 215, 243, 
+		    245, 247, 252, 259, 266, 280, 284];
+		protected static $atn;
+		protected static $decisionToDFA;
+		protected static $sharedContextCache;
+
+		public function __construct(TokenStream $input)
+		{
+			parent::__construct($input);
+
+			self::initialize();
+
+			$this->interp = new ParserATNSimulator($this, self::$atn, self::$decisionToDFA, self::$sharedContextCache);
+		}
+
+		private static function initialize(): void
+		{
+			if (self::$atn !== null) {
+				return;
+			}
+
+			RuntimeMetaData::checkVersion('4.13.2', RuntimeMetaData::VERSION);
+
+			$atn = (new ATNDeserializer())->deserialize(self::SERIALIZED_ATN);
+
+			$decisionToDFA = [];
+			for ($i = 0, $count = $atn->getNumberOfDecisions(); $i < $count; $i++) {
+				$decisionToDFA[] = new DFA($atn->getDecisionState($i), $i);
+			}
+
+			self::$atn = $atn;
+			self::$decisionToDFA = $decisionToDFA;
+			self::$sharedContextCache = new PredictionContextCache();
+		}
+
+		public function getGrammarFileName(): string
+		{
+			return "Golampi.g4";
+		}
+
+		public function getRuleNames(): array
+		{
+			return self::RULE_NAMES;
+		}
+
+		public function getSerializedATN(): array
+		{
+			return self::SERIALIZED_ATN;
+		}
+
+		public function getATN(): ATN
+		{
+			return self::$atn;
+		}
+
+		public function getVocabulary(): Vocabulary
+        {
+            static $vocabulary;
+
+			return $vocabulary = $vocabulary ?? new VocabularyImpl(self::LITERAL_NAMES, self::SYMBOLIC_NAMES);
+        }
+
+		/**
+		 * @throws RecognitionException
+		 */
+		public function start(): Context\StartContext
+		{
+		    $localContext = new Context\StartContext($this->ctx, $this->getState());
+
+		    $this->enterRule($localContext, 0, self::RULE_start);
+
+		    try {
+		        $this->enterOuterAlt($localContext, 1);
+		        $this->setState(31); 
+		        $this->errorHandler->sync($this);
+
+		        $_la = $this->input->LA(1);
+		        do {
+		        	$this->setState(30);
+		        	$this->decl();
+		        	$this->setState(33); 
+		        	$this->errorHandler->sync($this);
+		        	$_la = $this->input->LA(1);
+		        } while (((($_la) & ~0x3f) === 0 && ((1 << $_la) & 35184372088882) !== 0));
+		        $this->setState(35);
+		        $this->match(self::EOF);
+		    } catch (RecognitionException $exception) {
+		        $localContext->exception = $exception;
+		        $this->errorHandler->reportError($this, $exception);
+		        $this->errorHandler->recover($this, $exception);
+		    } finally {
+		        $this->exitRule();
+		    }
+
+		    return $localContext;
+		}
+
+		/**
+		 * @throws RecognitionException
+		 */
+		public function decl(): Context\DeclContext
+		{
+		    $localContext = new Context\DeclContext($this->ctx, $this->getState());
+
+		    $this->enterRule($localContext, 2, self::RULE_decl);
+
+		    try {
+		        $this->setState(97);
+		        $this->errorHandler->sync($this);
+
+		        switch ($this->input->LA(1)) {
+		            case self::T__0:
+		            	$localContext = new Context\VarDclContext($localContext);
+		            	$this->enterOuterAlt($localContext, 1);
+		            	$this->setState(37);
+		            	$this->match(self::T__0);
+		            	$this->setState(38);
+		            	$this->match(self::ID);
+		            	$this->setState(43);
+		            	$this->errorHandler->sync($this);
+
+		            	$_la = $this->input->LA(1);
+		            	while ($_la === self::T__1) {
+		            		$this->setState(39);
+		            		$this->match(self::T__1);
+		            		$this->setState(40);
+		            		$this->match(self::ID);
+		            		$this->setState(45);
+		            		$this->errorHandler->sync($this);
+		            		$_la = $this->input->LA(1);
+		            	}
+		            	$this->setState(46);
+		            	$this->type();
+		            	$this->setState(56);
+		            	$this->errorHandler->sync($this);
+		            	$_la = $this->input->LA(1);
+
+		            	if ($_la === self::T__2) {
+		            		$this->setState(47);
+		            		$this->match(self::T__2);
+		            		$this->setState(48);
+		            		$this->recursiveExpr(0);
+		            		$this->setState(53);
+		            		$this->errorHandler->sync($this);
+
+		            		$_la = $this->input->LA(1);
+		            		while ($_la === self::T__1) {
+		            			$this->setState(49);
+		            			$this->match(self::T__1);
+		            			$this->setState(50);
+		            			$this->recursiveExpr(0);
+		            			$this->setState(55);
+		            			$this->errorHandler->sync($this);
+		            			$_la = $this->input->LA(1);
+		            		}
+		            	}
+		            	break;
+
+		            case self::T__3:
+		            	$localContext = new Context\ConstDclContext($localContext);
+		            	$this->enterOuterAlt($localContext, 2);
+		            	$this->setState(58);
+		            	$this->match(self::T__3);
+		            	$this->setState(59);
+		            	$this->match(self::ID);
+		            	$this->setState(60);
+		            	$this->type();
+		            	$this->setState(61);
+		            	$this->match(self::T__2);
+		            	$this->setState(62);
+		            	$this->recursiveExpr(0);
+		            	break;
+
+		            case self::T__4:
+		            	$localContext = new Context\FuncDclContext($localContext);
+		            	$this->enterOuterAlt($localContext, 3);
+		            	$this->setState(64);
+		            	$this->match(self::T__4);
+		            	$this->setState(65);
+		            	$this->match(self::ID);
+		            	$this->setState(66);
+		            	$this->match(self::T__5);
+		            	$this->setState(68);
+		            	$this->errorHandler->sync($this);
+		            	$_la = $this->input->LA(1);
+
+		            	if ($_la === self::ID) {
+		            		$this->setState(67);
+		            		$this->paramList();
+		            	}
+		            	$this->setState(70);
+		            	$this->match(self::T__6);
+		            	$this->setState(72);
+		            	$this->errorHandler->sync($this);
+		            	$_la = $this->input->LA(1);
+
+		            	if (((($_la) & ~0x3f) === 0 && ((1 << $_la) & 34102040330240) !== 0)) {
+		            		$this->setState(71);
+		            		$this->returnTypeList();
+		            	}
+		            	$this->setState(74);
+		            	$this->match(self::T__7);
+		            	$this->setState(75);
+		            	$this->stmt();
+		            	$this->setState(76);
+		            	$this->match(self::T__8);
+		            	break;
+
+		            case self::ID:
+		            	$localContext = new Context\ShortVarDclContext($localContext);
+		            	$this->enterOuterAlt($localContext, 4);
+		            	$this->setState(78);
+		            	$this->match(self::ID);
+		            	$this->setState(83);
+		            	$this->errorHandler->sync($this);
+
+		            	$_la = $this->input->LA(1);
+		            	while ($_la === self::T__1) {
+		            		$this->setState(79);
+		            		$this->match(self::T__1);
+		            		$this->setState(80);
+		            		$this->match(self::ID);
+		            		$this->setState(85);
+		            		$this->errorHandler->sync($this);
+		            		$_la = $this->input->LA(1);
+		            	}
+		            	$this->setState(95);
+		            	$this->errorHandler->sync($this);
+		            	$_la = $this->input->LA(1);
+
+		            	if ($_la === self::T__2) {
+		            		$this->setState(86);
+		            		$this->match(self::T__2);
+		            		$this->setState(87);
+		            		$this->recursiveExpr(0);
+		            		$this->setState(92);
+		            		$this->errorHandler->sync($this);
+
+		            		$_la = $this->input->LA(1);
+		            		while ($_la === self::T__1) {
+		            			$this->setState(88);
+		            			$this->match(self::T__1);
+		            			$this->setState(89);
+		            			$this->recursiveExpr(0);
+		            			$this->setState(94);
+		            			$this->errorHandler->sync($this);
+		            			$_la = $this->input->LA(1);
+		            		}
+		            	}
+		            	break;
+
+		        default:
+		        	throw new NoViableAltException($this);
+		        }
+		    } catch (RecognitionException $exception) {
+		        $localContext->exception = $exception;
+		        $this->errorHandler->reportError($this, $exception);
+		        $this->errorHandler->recover($this, $exception);
+		    } finally {
+		        $this->exitRule();
+		    }
+
+		    return $localContext;
+		}
+
+		/**
+		 * @throws RecognitionException
+		 */
+		public function paramList(): Context\ParamListContext
+		{
+		    $localContext = new Context\ParamListContext($this->ctx, $this->getState());
+
+		    $this->enterRule($localContext, 4, self::RULE_paramList);
+
+		    try {
+		        $this->enterOuterAlt($localContext, 1);
+		        $this->setState(99);
+		        $this->param();
+		        $this->setState(104);
+		        $this->errorHandler->sync($this);
+
+		        $_la = $this->input->LA(1);
+		        while ($_la === self::T__1) {
+		        	$this->setState(100);
+		        	$this->match(self::T__1);
+		        	$this->setState(101);
+		        	$this->param();
+		        	$this->setState(106);
+		        	$this->errorHandler->sync($this);
+		        	$_la = $this->input->LA(1);
+		        }
+		    } catch (RecognitionException $exception) {
+		        $localContext->exception = $exception;
+		        $this->errorHandler->reportError($this, $exception);
+		        $this->errorHandler->recover($this, $exception);
+		    } finally {
+		        $this->exitRule();
+		    }
+
+		    return $localContext;
+		}
+
+		/**
+		 * @throws RecognitionException
+		 */
+		public function param(): Context\ParamContext
+		{
+		    $localContext = new Context\ParamContext($this->ctx, $this->getState());
+
+		    $this->enterRule($localContext, 6, self::RULE_param);
+
+		    try {
+		        $this->setState(112);
+		        $this->errorHandler->sync($this);
+
+		        switch ($this->getInterpreter()->adaptivePredict($this->input, 11, $this->ctx)) {
+		        	case 1:
+		        	    $localContext = new Context\ValueParamContext($localContext);
+		        	    $this->enterOuterAlt($localContext, 1);
+		        	    $this->setState(107);
+		        	    $this->match(self::ID);
+		        	    $this->setState(108);
+		        	    $this->type();
+		        	break;
+
+		        	case 2:
+		        	    $localContext = new Context\RefParamContext($localContext);
+		        	    $this->enterOuterAlt($localContext, 2);
+		        	    $this->setState(109);
+		        	    $this->match(self::ID);
+		        	    $this->setState(110);
+		        	    $this->match(self::T__9);
+		        	    $this->setState(111);
+		        	    $this->type();
+		        	break;
+		        }
+		    } catch (RecognitionException $exception) {
+		        $localContext->exception = $exception;
+		        $this->errorHandler->reportError($this, $exception);
+		        $this->errorHandler->recover($this, $exception);
+		    } finally {
+		        $this->exitRule();
+		    }
+
+		    return $localContext;
+		}
+
+		/**
+		 * @throws RecognitionException
+		 */
+		public function returnTypeList(): Context\ReturnTypeListContext
+		{
+		    $localContext = new Context\ReturnTypeListContext($this->ctx, $this->getState());
+
+		    $this->enterRule($localContext, 8, self::RULE_returnTypeList);
+
+		    try {
+		        $this->enterOuterAlt($localContext, 1);
+		        $this->setState(114);
+		        $this->type();
+		        $this->setState(119);
+		        $this->errorHandler->sync($this);
+
+		        $_la = $this->input->LA(1);
+		        while ($_la === self::T__1) {
+		        	$this->setState(115);
+		        	$this->match(self::T__1);
+		        	$this->setState(116);
+		        	$this->type();
+		        	$this->setState(121);
+		        	$this->errorHandler->sync($this);
+		        	$_la = $this->input->LA(1);
+		        }
+		    } catch (RecognitionException $exception) {
+		        $localContext->exception = $exception;
+		        $this->errorHandler->reportError($this, $exception);
+		        $this->errorHandler->recover($this, $exception);
+		    } finally {
+		        $this->exitRule();
+		    }
+
+		    return $localContext;
+		}
+
+		/**
+		 * @throws RecognitionException
+		 */
+		public function stmt(): Context\StmtContext
+		{
+		    $localContext = new Context\StmtContext($this->ctx, $this->getState());
+
+		    $this->enterRule($localContext, 10, self::RULE_stmt);
+
+		    try {
+		        $this->setState(168);
+		        $this->errorHandler->sync($this);
+
+		        switch ($this->getInterpreter()->adaptivePredict($this->input, 20, $this->ctx)) {
+		        	case 1:
+		        	    $localContext = new Context\ExprStmtContext($localContext);
+		        	    $this->enterOuterAlt($localContext, 1);
+		        	    $this->setState(122);
+		        	    $this->recursiveExpr(0);
+		        	break;
+
+		        	case 2:
+		        	    $localContext = new Context\BlockStmtContext($localContext);
+		        	    $this->enterOuterAlt($localContext, 2);
+		        	    $this->setState(123);
+		        	    $this->match(self::T__7);
+		        	    $this->setState(127);
+		        	    $this->errorHandler->sync($this);
+
+		        	    $_la = $this->input->LA(1);
+		        	    while (((($_la) & ~0x3f) === 0 && ((1 << $_la) & 1124817579764082) !== 0)) {
+		        	    	$this->setState(124);
+		        	    	$this->inst();
+		        	    	$this->setState(129);
+		        	    	$this->errorHandler->sync($this);
+		        	    	$_la = $this->input->LA(1);
+		        	    }
+		        	    $this->setState(130);
+		        	    $this->match(self::T__8);
+		        	break;
+
+		        	case 3:
+		        	    $localContext = new Context\IfStmtContext($localContext);
+		        	    $this->enterOuterAlt($localContext, 3);
+		        	    $this->setState(131);
+		        	    $this->match(self::T__10);
+		        	    $this->setState(132);
+		        	    $this->recursiveExpr(0);
+		        	    $this->setState(133);
+		        	    $this->stmt();
+		        	    $this->setState(136);
+		        	    $this->errorHandler->sync($this);
+
+		        	    switch ($this->getInterpreter()->adaptivePredict($this->input, 14, $this->ctx)) {
+		        	        case 1:
+		        	    	    $this->setState(134);
+		        	    	    $this->match(self::T__11);
+		        	    	    $this->setState(135);
+		        	    	    $this->stmt();
+		        	    	break;
+		        	    }
+		        	break;
+
+		        	case 4:
+		        	    $localContext = new Context\SwitchStmtContext($localContext);
+		        	    $this->enterOuterAlt($localContext, 4);
+		        	    $this->setState(138);
+		        	    $this->match(self::T__12);
+		        	    $this->setState(139);
+		        	    $this->recursiveExpr(0);
+		        	    $this->setState(140);
+		        	    $this->match(self::T__7);
+		        	    $this->setState(144);
+		        	    $this->errorHandler->sync($this);
+
+		        	    $_la = $this->input->LA(1);
+		        	    while ($_la === self::T__18 || $_la === self::T__20) {
+		        	    	$this->setState(141);
+		        	    	$this->case_();
+		        	    	$this->setState(146);
+		        	    	$this->errorHandler->sync($this);
+		        	    	$_la = $this->input->LA(1);
+		        	    }
+		        	    $this->setState(147);
+		        	    $this->match(self::T__8);
+		        	break;
+
+		        	case 5:
+		        	    $localContext = new Context\ForStmtContext($localContext);
+		        	    $this->enterOuterAlt($localContext, 5);
+		        	    $this->setState(149);
+		        	    $this->match(self::T__13);
+		        	    $this->setState(151);
+		        	    $this->errorHandler->sync($this);
+
+		        	    switch ($this->getInterpreter()->adaptivePredict($this->input, 16, $this->ctx)) {
+		        	        case 1:
+		        	    	    $this->setState(150);
+		        	    	    $this->forInit();
+		        	    	break;
+		        	    }
+		        	    $this->setState(155);
+		        	    $this->errorHandler->sync($this);
+
+		        	    switch ($this->getInterpreter()->adaptivePredict($this->input, 17, $this->ctx)) {
+		        	        case 1:
+		        	    	    $this->setState(153);
+		        	    	    $this->match(self::T__14);
+		        	    	    $this->setState(154);
+		        	    	    $this->recursiveExpr(0);
+		        	    	break;
+		        	    }
+		        	    $this->setState(159);
+		        	    $this->errorHandler->sync($this);
+		        	    $_la = $this->input->LA(1);
+
+		        	    if ($_la === self::T__14) {
+		        	    	$this->setState(157);
+		        	    	$this->match(self::T__14);
+		        	    	$this->setState(158);
+		        	    	$this->recursiveExpr(0);
+		        	    }
+		        	    $this->setState(161);
+		        	    $this->stmt();
+		        	break;
+
+		        	case 6:
+		        	    $localContext = new Context\ContinueStmtContext($localContext);
+		        	    $this->enterOuterAlt($localContext, 6);
+		        	    $this->setState(162);
+		        	    $this->match(self::T__15);
+		        	break;
+
+		        	case 7:
+		        	    $localContext = new Context\BreakStmtContext($localContext);
+		        	    $this->enterOuterAlt($localContext, 7);
+		        	    $this->setState(163);
+		        	    $this->match(self::T__16);
+		        	break;
+
+		        	case 8:
+		        	    $localContext = new Context\ReturnStmtContext($localContext);
+		        	    $this->enterOuterAlt($localContext, 8);
+		        	    $this->setState(164);
+		        	    $this->match(self::T__17);
+		        	    $this->setState(166);
+		        	    $this->errorHandler->sync($this);
+
+		        	    switch ($this->getInterpreter()->adaptivePredict($this->input, 19, $this->ctx)) {
+		        	        case 1:
+		        	    	    $this->setState(165);
+		        	    	    $this->expList();
+		        	    	break;
+		        	    }
+		        	break;
+		        }
+		    } catch (RecognitionException $exception) {
+		        $localContext->exception = $exception;
+		        $this->errorHandler->reportError($this, $exception);
+		        $this->errorHandler->recover($this, $exception);
+		    } finally {
+		        $this->exitRule();
+		    }
+
+		    return $localContext;
+		}
+
+		/**
+		 * @throws RecognitionException
+		 */
+		public function inst(): Context\InstContext
+		{
+		    $localContext = new Context\InstContext($this->ctx, $this->getState());
+
+		    $this->enterRule($localContext, 12, self::RULE_inst);
+
+		    try {
+		        $this->setState(172);
+		        $this->errorHandler->sync($this);
+
+		        switch ($this->getInterpreter()->adaptivePredict($this->input, 21, $this->ctx)) {
+		        	case 1:
+		        	    $this->enterOuterAlt($localContext, 1);
+		        	    $this->setState(170);
+		        	    $this->decl();
+		        	break;
+
+		        	case 2:
+		        	    $this->enterOuterAlt($localContext, 2);
+		        	    $this->setState(171);
+		        	    $this->stmt();
+		        	break;
+		        }
+		    } catch (RecognitionException $exception) {
+		        $localContext->exception = $exception;
+		        $this->errorHandler->reportError($this, $exception);
+		        $this->errorHandler->recover($this, $exception);
+		    } finally {
+		        $this->exitRule();
+		    }
+
+		    return $localContext;
+		}
+
+		/**
+		 * @throws RecognitionException
+		 */
+		public function forInit(): Context\ForInitContext
+		{
+		    $localContext = new Context\ForInitContext($this->ctx, $this->getState());
+
+		    $this->enterRule($localContext, 14, self::RULE_forInit);
+
+		    try {
+		        $this->setState(176);
+		        $this->errorHandler->sync($this);
+
+		        switch ($this->getInterpreter()->adaptivePredict($this->input, 22, $this->ctx)) {
+		        	case 1:
+		        	    $this->enterOuterAlt($localContext, 1);
+		        	    $this->setState(174);
+		        	    $this->decl();
+		        	break;
+
+		        	case 2:
+		        	    $this->enterOuterAlt($localContext, 2);
+		        	    $this->setState(175);
+		        	    $this->recursiveExpr(0);
+		        	break;
+		        }
+		    } catch (RecognitionException $exception) {
+		        $localContext->exception = $exception;
+		        $this->errorHandler->reportError($this, $exception);
+		        $this->errorHandler->recover($this, $exception);
+		    } finally {
+		        $this->exitRule();
+		    }
+
+		    return $localContext;
+		}
+
+		/**
+		 * @throws RecognitionException
+		 */
+		public function case_(): Context\CaseContext
+		{
+		    $localContext = new Context\CaseContext($this->ctx, $this->getState());
+
+		    $this->enterRule($localContext, 16, self::RULE_case);
+
+		    try {
+		        $this->setState(193);
+		        $this->errorHandler->sync($this);
+
+		        switch ($this->input->LA(1)) {
+		            case self::T__18:
+		            	$localContext = new Context\CaseAltContext($localContext);
+		            	$this->enterOuterAlt($localContext, 1);
+		            	$this->setState(178);
+		            	$this->match(self::T__18);
+		            	$this->setState(179);
+		            	$this->recursiveExpr(0);
+		            	$this->setState(184);
+		            	$this->errorHandler->sync($this);
+
+		            	$_la = $this->input->LA(1);
+		            	while ($_la === self::T__1) {
+		            		$this->setState(180);
+		            		$this->match(self::T__1);
+		            		$this->setState(181);
+		            		$this->recursiveExpr(0);
+		            		$this->setState(186);
+		            		$this->errorHandler->sync($this);
+		            		$_la = $this->input->LA(1);
+		            	}
+		            	$this->setState(187);
+		            	$this->match(self::T__19);
+		            	$this->setState(188);
+		            	$this->stmt();
+		            	break;
+
+		            case self::T__20:
+		            	$localContext = new Context\DefaultContext($localContext);
+		            	$this->enterOuterAlt($localContext, 2);
+		            	$this->setState(190);
+		            	$this->match(self::T__20);
+		            	$this->setState(191);
+		            	$this->match(self::T__19);
+		            	$this->setState(192);
+		            	$this->stmt();
+		            	break;
+
+		        default:
+		        	throw new NoViableAltException($this);
+		        }
+		    } catch (RecognitionException $exception) {
+		        $localContext->exception = $exception;
+		        $this->errorHandler->reportError($this, $exception);
+		        $this->errorHandler->recover($this, $exception);
+		    } finally {
+		        $this->exitRule();
+		    }
+
+		    return $localContext;
+		}
+
+		/**
+		 * @throws RecognitionException
+		 */
+		public function expr(): Context\ExprContext
+		{
+			return $this->recursiveExpr(0);
+		}
+
+		/**
+		 * @throws RecognitionException
+		 */
+		private function recursiveExpr(int $precedence): Context\ExprContext
+		{
+			$parentContext = $this->ctx;
+			$parentState = $this->getState();
+			$localContext = new Context\ExprContext($this->ctx, $parentState);
+			$previousContext = $localContext;
+			$startState = 18;
+			$this->enterRecursionRule($localContext, 18, self::RULE_expr, $precedence);
+
+			try {
+				$this->enterOuterAlt($localContext, 1);
+				$this->setState(215);
+				$this->errorHandler->sync($this);
+
+				switch ($this->input->LA(1)) {
+				    case self::T__21:
+				    	$localContext = new Context\NegateContext($localContext);
+				    	$this->ctx = $localContext;
+				    	$previousContext = $localContext;
+
+				    	$this->setState(196);
+				    	$this->match(self::T__21);
+				    	$this->setState(197);
+				    	$this->recursiveExpr(16);
+				    	break;
+
+				    case self::T__5:
+				    	$localContext = new Context\ParensContext($localContext);
+				    	$this->ctx = $localContext;
+				    	$previousContext = $localContext;
+				    	$this->setState(198);
+				    	$this->match(self::T__5);
+				    	$this->setState(199);
+				    	$this->recursiveExpr(0);
+				    	$this->setState(200);
+				    	$this->match(self::T__6);
+				    	break;
+
+				    case self::INT:
+				    	$localContext = new Context\IntContext($localContext);
+				    	$this->ctx = $localContext;
+				    	$previousContext = $localContext;
+				    	$this->setState(202);
+				    	$this->match(self::INT);
+				    	break;
+
+				    case self::FLOAT:
+				    	$localContext = new Context\FloatContext($localContext);
+				    	$this->ctx = $localContext;
+				    	$previousContext = $localContext;
+				    	$this->setState(203);
+				    	$this->match(self::FLOAT);
+				    	break;
+
+				    case self::BOOL:
+				    	$localContext = new Context\BoolContext($localContext);
+				    	$this->ctx = $localContext;
+				    	$previousContext = $localContext;
+				    	$this->setState(204);
+				    	$this->match(self::BOOL);
+				    	break;
+
+				    case self::STRING:
+				    	$localContext = new Context\StringContext($localContext);
+				    	$this->ctx = $localContext;
+				    	$previousContext = $localContext;
+				    	$this->setState(205);
+				    	$this->match(self::STRING);
+				    	break;
+
+				    case self::ID:
+				    	$localContext = new Context\IdContext($localContext);
+				    	$this->ctx = $localContext;
+				    	$previousContext = $localContext;
+				    	$this->setState(206);
+				    	$this->match(self::ID);
+				    	break;
+
+				    case self::T__7:
+				    case self::T__33:
+				    case self::T__39:
+				    case self::T__40:
+				    case self::T__41:
+				    case self::T__42:
+				    case self::T__43:
+				    	$localContext = new Context\ArrayLiteralExprContext($localContext);
+				    	$this->ctx = $localContext;
+				    	$previousContext = $localContext;
+				    	$this->setState(208);
+				    	$this->errorHandler->sync($this);
+				    	$_la = $this->input->LA(1);
+
+				    	if (((($_la) & ~0x3f) === 0 && ((1 << $_la) & 34102040330240) !== 0)) {
+				    		$this->setState(207);
+				    		$this->type();
+				    	}
+				    	$this->setState(210);
+				    	$this->match(self::T__7);
+				    	$this->setState(212);
+				    	$this->errorHandler->sync($this);
+				    	$_la = $this->input->LA(1);
+
+				    	if (((($_la) & ~0x3f) === 0 && ((1 << $_la) & 1124817579278656) !== 0)) {
+				    		$this->setState(211);
+				    		$this->expList();
+				    	}
+				    	$this->setState(214);
+				    	$this->match(self::T__8);
+				    	break;
+
+				default:
+					throw new NoViableAltException($this);
+				}
+				$this->ctx->stop = $this->input->LT(-1);
+				$this->setState(247);
+				$this->errorHandler->sync($this);
+
+				$alt = $this->getInterpreter()->adaptivePredict($this->input, 30, $this->ctx);
+
+				while ($alt !== 2 && $alt !== ATN::INVALID_ALT_NUMBER) {
+					if ($alt === 1) {
+						if ($this->getParseListeners() !== null) {
+						    $this->triggerExitRuleEvent();
+						}
+
+						$previousContext = $localContext;
+						$this->setState(245);
+						$this->errorHandler->sync($this);
+
+						switch ($this->getInterpreter()->adaptivePredict($this->input, 29, $this->ctx)) {
+							case 1:
+							    $localContext = new Context\MulDivModContext(new Context\ExprContext($parentContext, $parentState));
+							    $this->pushNewRecursionContext($localContext, $startState, self::RULE_expr);
+							    $this->setState(217);
+
+							    if (!($this->precpred($this->ctx, 14))) {
+							        throw new FailedPredicateException($this, "\\\$this->precpred(\\\$this->ctx, 14)");
+							    }
+							    $this->setState(218);
+
+							    $localContext->op = $this->input->LT(1);
+							    $_la = $this->input->LA(1);
+
+							    if (!(((($_la) & ~0x3f) === 0 && ((1 << $_la) & 25166848) !== 0))) {
+							    	    $localContext->op = $this->errorHandler->recoverInline($this);
+							    } else {
+							    	if ($this->input->LA(1) === Token::EOF) {
+							    	    $this->matchedEOF = true;
+							        }
+
+							    	$this->errorHandler->reportMatch($this);
+							    	$this->consume();
+							    }
+							    $this->setState(219);
+							    $this->recursiveExpr(15);
+							break;
+
+							case 2:
+							    $localContext = new Context\AddSubContext(new Context\ExprContext($parentContext, $parentState));
+							    $this->pushNewRecursionContext($localContext, $startState, self::RULE_expr);
+							    $this->setState(220);
+
+							    if (!($this->precpred($this->ctx, 13))) {
+							        throw new FailedPredicateException($this, "\\\$this->precpred(\\\$this->ctx, 13)");
+							    }
+							    $this->setState(221);
+
+							    $localContext->op = $this->input->LT(1);
+							    $_la = $this->input->LA(1);
+
+							    if (!($_la === self::T__21 || $_la === self::T__24)) {
+							    	    $localContext->op = $this->errorHandler->recoverInline($this);
+							    } else {
+							    	if ($this->input->LA(1) === Token::EOF) {
+							    	    $this->matchedEOF = true;
+							        }
+
+							    	$this->errorHandler->reportMatch($this);
+							    	$this->consume();
+							    }
+							    $this->setState(222);
+							    $this->recursiveExpr(14);
+							break;
+
+							case 3:
+							    $localContext = new Context\RelationalContext(new Context\ExprContext($parentContext, $parentState));
+							    $this->pushNewRecursionContext($localContext, $startState, self::RULE_expr);
+							    $this->setState(223);
+
+							    if (!($this->precpred($this->ctx, 12))) {
+							        throw new FailedPredicateException($this, "\\\$this->precpred(\\\$this->ctx, 12)");
+							    }
+							    $this->setState(224);
+
+							    $localContext->op = $this->input->LT(1);
+							    $_la = $this->input->LA(1);
+
+							    if (!(((($_la) & ~0x3f) === 0 && ((1 << $_la) & 1006632960) !== 0))) {
+							    	    $localContext->op = $this->errorHandler->recoverInline($this);
+							    } else {
+							    	if ($this->input->LA(1) === Token::EOF) {
+							    	    $this->matchedEOF = true;
+							        }
+
+							    	$this->errorHandler->reportMatch($this);
+							    	$this->consume();
+							    }
+							    $this->setState(225);
+							    $this->recursiveExpr(13);
+							break;
+
+							case 4:
+							    $localContext = new Context\EqualityContext(new Context\ExprContext($parentContext, $parentState));
+							    $this->pushNewRecursionContext($localContext, $startState, self::RULE_expr);
+							    $this->setState(226);
+
+							    if (!($this->precpred($this->ctx, 11))) {
+							        throw new FailedPredicateException($this, "\\\$this->precpred(\\\$this->ctx, 11)");
+							    }
+							    $this->setState(227);
+
+							    $localContext->op = $this->input->LT(1);
+							    $_la = $this->input->LA(1);
+
+							    if (!($_la === self::T__29 || $_la === self::T__30)) {
+							    	    $localContext->op = $this->errorHandler->recoverInline($this);
+							    } else {
+							    	if ($this->input->LA(1) === Token::EOF) {
+							    	    $this->matchedEOF = true;
+							        }
+
+							    	$this->errorHandler->reportMatch($this);
+							    	$this->consume();
+							    }
+							    $this->setState(228);
+							    $this->recursiveExpr(12);
+							break;
+
+							case 5:
+							    $localContext = new Context\AndContext(new Context\ExprContext($parentContext, $parentState));
+							    $this->pushNewRecursionContext($localContext, $startState, self::RULE_expr);
+							    $this->setState(229);
+
+							    if (!($this->precpred($this->ctx, 10))) {
+							        throw new FailedPredicateException($this, "\\\$this->precpred(\\\$this->ctx, 10)");
+							    }
+							    $this->setState(230);
+							    $localContext->op = $this->match(self::T__31);
+							    $this->setState(231);
+							    $this->recursiveExpr(11);
+							break;
+
+							case 6:
+							    $localContext = new Context\OrContext(new Context\ExprContext($parentContext, $parentState));
+							    $this->pushNewRecursionContext($localContext, $startState, self::RULE_expr);
+							    $this->setState(232);
+
+							    if (!($this->precpred($this->ctx, 9))) {
+							        throw new FailedPredicateException($this, "\\\$this->precpred(\\\$this->ctx, 9)");
+							    }
+							    $this->setState(233);
+							    $localContext->op = $this->match(self::T__32);
+							    $this->setState(234);
+							    $this->recursiveExpr(10);
+							break;
+
+							case 7:
+							    $localContext = new Context\AssignContext(new Context\ExprContext($parentContext, $parentState));
+							    $this->pushNewRecursionContext($localContext, $startState, self::RULE_expr);
+							    $this->setState(235);
+
+							    if (!($this->precpred($this->ctx, 8))) {
+							        throw new FailedPredicateException($this, "\\\$this->precpred(\\\$this->ctx, 8)");
+							    }
+							    $this->setState(236);
+							    $this->asgnOp();
+							    $this->setState(237);
+							    $this->recursiveExpr(8);
+							break;
+
+							case 8:
+							    $localContext = new Context\CalleeContext(new Context\ExprContext($parentContext, $parentState));
+							    $this->pushNewRecursionContext($localContext, $startState, self::RULE_expr);
+							    $this->setState(239);
+
+							    if (!($this->precpred($this->ctx, 15))) {
+							        throw new FailedPredicateException($this, "\\\$this->precpred(\\\$this->ctx, 15)");
+							    }
+							    $this->setState(241); 
+							    $this->errorHandler->sync($this);
+
+							    $alt = 1;
+
+							    do {
+							    	switch ($alt) {
+							    	case 1:
+							    		$this->setState(240);
+							    		$this->call();
+							    		break;
+							    	default:
+							    		throw new NoViableAltException($this);
+							    	}
+
+							    	$this->setState(243); 
+							    	$this->errorHandler->sync($this);
+
+							    	$alt = $this->getInterpreter()->adaptivePredict($this->input, 28, $this->ctx);
+							    } while ($alt !== 2 && $alt !== ATN::INVALID_ALT_NUMBER);
+							break;
+						} 
+					}
+
+					$this->setState(249);
+					$this->errorHandler->sync($this);
+
+					$alt = $this->getInterpreter()->adaptivePredict($this->input, 30, $this->ctx);
+				}
+			} catch (RecognitionException $exception) {
+				$localContext->exception = $exception;
+				$this->errorHandler->reportError($this, $exception);
+				$this->errorHandler->recover($this, $exception);
+			} finally {
+				$this->unrollRecursionContexts($parentContext);
+			}
+
+			return $localContext;
+		}
+
+		/**
+		 * @throws RecognitionException
+		 */
+		public function call(): Context\CallContext
+		{
+		    $localContext = new Context\CallContext($this->ctx, $this->getState());
+
+		    $this->enterRule($localContext, 20, self::RULE_call);
+
+		    try {
+		        $this->setState(259);
+		        $this->errorHandler->sync($this);
+
+		        switch ($this->input->LA(1)) {
+		            case self::T__5:
+		            	$localContext = new Context\FuncCallContext($localContext);
+		            	$this->enterOuterAlt($localContext, 1);
+		            	$this->setState(250);
+		            	$this->match(self::T__5);
+		            	$this->setState(252);
+		            	$this->errorHandler->sync($this);
+		            	$_la = $this->input->LA(1);
+
+		            	if (((($_la) & ~0x3f) === 0 && ((1 << $_la) & 1124817579278656) !== 0)) {
+		            		$this->setState(251);
+		            		$this->expList();
+		            	}
+		            	$this->setState(254);
+		            	$this->match(self::T__6);
+		            	break;
+
+		            case self::T__33:
+		            	$localContext = new Context\ArrayAccessContext($localContext);
+		            	$this->enterOuterAlt($localContext, 2);
+		            	$this->setState(255);
+		            	$this->match(self::T__33);
+		            	$this->setState(256);
+		            	$this->recursiveExpr(0);
+		            	$this->setState(257);
+		            	$this->match(self::T__34);
+		            	break;
+
+		        default:
+		        	throw new NoViableAltException($this);
+		        }
+		    } catch (RecognitionException $exception) {
+		        $localContext->exception = $exception;
+		        $this->errorHandler->reportError($this, $exception);
+		        $this->errorHandler->recover($this, $exception);
+		    } finally {
+		        $this->exitRule();
+		    }
+
+		    return $localContext;
+		}
+
+		/**
+		 * @throws RecognitionException
+		 */
+		public function expList(): Context\ExpListContext
+		{
+		    $localContext = new Context\ExpListContext($this->ctx, $this->getState());
+
+		    $this->enterRule($localContext, 22, self::RULE_expList);
+
+		    try {
+		        $this->enterOuterAlt($localContext, 1);
+		        $this->setState(261);
+		        $this->recursiveExpr(0);
+		        $this->setState(266);
+		        $this->errorHandler->sync($this);
+
+		        $_la = $this->input->LA(1);
+		        while ($_la === self::T__1) {
+		        	$this->setState(262);
+		        	$this->match(self::T__1);
+		        	$this->setState(263);
+		        	$this->recursiveExpr(0);
+		        	$this->setState(268);
+		        	$this->errorHandler->sync($this);
+		        	$_la = $this->input->LA(1);
+		        }
+		    } catch (RecognitionException $exception) {
+		        $localContext->exception = $exception;
+		        $this->errorHandler->reportError($this, $exception);
+		        $this->errorHandler->recover($this, $exception);
+		    } finally {
+		        $this->exitRule();
+		    }
+
+		    return $localContext;
+		}
+
+		/**
+		 * @throws RecognitionException
+		 */
+		public function asgnOp(): Context\AsgnOpContext
+		{
+		    $localContext = new Context\AsgnOpContext($this->ctx, $this->getState());
+
+		    $this->enterRule($localContext, 24, self::RULE_asgnOp);
+
+		    try {
+		        $this->enterOuterAlt($localContext, 1);
+		        $this->setState(269);
+
+		        $_la = $this->input->LA(1);
+
+		        if (!(((($_la) & ~0x3f) === 0 && ((1 << $_la) & 1030792151048) !== 0))) {
+		        $this->errorHandler->recoverInline($this);
+		        } else {
+		        	if ($this->input->LA(1) === Token::EOF) {
+		        	    $this->matchedEOF = true;
+		            }
+
+		        	$this->errorHandler->reportMatch($this);
+		        	$this->consume();
+		        }
+		    } catch (RecognitionException $exception) {
+		        $localContext->exception = $exception;
+		        $this->errorHandler->reportError($this, $exception);
+		        $this->errorHandler->recover($this, $exception);
+		    } finally {
+		        $this->exitRule();
+		    }
+
+		    return $localContext;
+		}
+
+		/**
+		 * @throws RecognitionException
+		 */
+		public function primitive(): Context\PrimitiveContext
+		{
+		    $localContext = new Context\PrimitiveContext($this->ctx, $this->getState());
+
+		    $this->enterRule($localContext, 26, self::RULE_primitive);
+
+		    try {
+		        $this->enterOuterAlt($localContext, 1);
+		        $this->setState(271);
+
+		        $_la = $this->input->LA(1);
+
+		        if (!(((($_la) & ~0x3f) === 0 && ((1 << $_la) & 34084860461056) !== 0))) {
+		        $this->errorHandler->recoverInline($this);
+		        } else {
+		        	if ($this->input->LA(1) === Token::EOF) {
+		        	    $this->matchedEOF = true;
+		            }
+
+		        	$this->errorHandler->reportMatch($this);
+		        	$this->consume();
+		        }
+		    } catch (RecognitionException $exception) {
+		        $localContext->exception = $exception;
+		        $this->errorHandler->reportError($this, $exception);
+		        $this->errorHandler->recover($this, $exception);
+		    } finally {
+		        $this->exitRule();
+		    }
+
+		    return $localContext;
+		}
+
+		/**
+		 * @throws RecognitionException
+		 */
+		public function type(): Context\TypeContext
+		{
+		    $localContext = new Context\TypeContext($this->ctx, $this->getState());
+
+		    $this->enterRule($localContext, 28, self::RULE_type);
+
+		    try {
+		        $this->setState(284);
+		        $this->errorHandler->sync($this);
+
+		        switch ($this->input->LA(1)) {
+		            case self::T__39:
+		            case self::T__40:
+		            case self::T__41:
+		            case self::T__42:
+		            case self::T__43:
+		            	$localContext = new Context\PrimitiveTypeContext($localContext);
+		            	$this->enterOuterAlt($localContext, 1);
+		            	$this->setState(273);
+		            	$this->primitive();
+		            	break;
+
+		            case self::T__33:
+		            	$localContext = new Context\ArrayTypeAltContext($localContext);
+		            	$this->enterOuterAlt($localContext, 2);
+		            	$this->setState(278); 
+		            	$this->errorHandler->sync($this);
+
+		            	$_la = $this->input->LA(1);
+		            	do {
+		            		$this->setState(274);
+		            		$this->match(self::T__33);
+		            		$this->setState(275);
+		            		$this->recursiveExpr(0);
+		            		$this->setState(276);
+		            		$this->match(self::T__34);
+		            		$this->setState(280); 
+		            		$this->errorHandler->sync($this);
+		            		$_la = $this->input->LA(1);
+		            	} while ($_la === self::T__33);
+		            	$this->setState(282);
+		            	$this->primitive();
+		            	break;
+
+		        default:
+		        	throw new NoViableAltException($this);
+		        }
+		    } catch (RecognitionException $exception) {
+		        $localContext->exception = $exception;
+		        $this->errorHandler->reportError($this, $exception);
+		        $this->errorHandler->recover($this, $exception);
+		    } finally {
+		        $this->exitRule();
+		    }
+
+		    return $localContext;
+		}
+
+		public function sempred(?RuleContext $localContext, int $ruleIndex, int $predicateIndex): bool
+		{
+			switch ($ruleIndex) {
+					case 9:
+						return $this->sempredExpr($localContext, $predicateIndex);
+
+				default:
+					return true;
+				}
+		}
+
+		private function sempredExpr(?Context\ExprContext $localContext, int $predicateIndex): bool
+		{
+			switch ($predicateIndex) {
+			    case 0:
+			        return $this->precpred($this->ctx, 14);
+
+			    case 1:
+			        return $this->precpred($this->ctx, 13);
+
+			    case 2:
+			        return $this->precpred($this->ctx, 12);
+
+			    case 3:
+			        return $this->precpred($this->ctx, 11);
+
+			    case 4:
+			        return $this->precpred($this->ctx, 10);
+
+			    case 5:
+			        return $this->precpred($this->ctx, 9);
+
+			    case 6:
+			        return $this->precpred($this->ctx, 8);
+
+			    case 7:
+			        return $this->precpred($this->ctx, 15);
+			}
+
+			return true;
+		}
+	}
+}
+
+namespace Context {
+	use Antlr\Antlr4\Runtime\ParserRuleContext;
+	use Antlr\Antlr4\Runtime\Token;
+	use Antlr\Antlr4\Runtime\Tree\ParseTreeVisitor;
+	use Antlr\Antlr4\Runtime\Tree\TerminalNode;
+	use Antlr\Antlr4\Runtime\Tree\ParseTreeListener;
+	use GolampiParser;
+	use GolampiVisitor;
+
+	class StartContext extends ParserRuleContext
+	{
+		public function __construct(?ParserRuleContext $parent, ?int $invokingState = null)
+		{
+			parent::__construct($parent, $invokingState);
+		}
+
+		public function getRuleIndex(): int
+		{
+		    return GolampiParser::RULE_start;
+	    }
+
+	    public function EOF(): ?TerminalNode
+	    {
+	        return $this->getToken(GolampiParser::EOF, 0);
+	    }
+
+	    /**
+	     * @return array<DeclContext>|DeclContext|null
+	     */
+	    public function decl(?int $index = null)
+	    {
+	    	if ($index === null) {
+	    		return $this->getTypedRuleContexts(DeclContext::class);
+	    	}
+
+	        return $this->getTypedRuleContext(DeclContext::class, $index);
+	    }
+
+		public function accept(ParseTreeVisitor $visitor): mixed
+		{
+			if ($visitor instanceof GolampiVisitor) {
+			    return $visitor->visitStart($this);
+		    }
+
+			return $visitor->visitChildren($this);
+		}
+	} 
+
+	class DeclContext extends ParserRuleContext
+	{
+		public function __construct(?ParserRuleContext $parent, ?int $invokingState = null)
+		{
+			parent::__construct($parent, $invokingState);
+		}
+
+		public function getRuleIndex(): int
+		{
+		    return GolampiParser::RULE_decl;
+	    }
+	 
+		public function copyFrom(ParserRuleContext $context): void
+		{
+			parent::copyFrom($context);
+
+		}
+	}
+
+	class VarDclContext extends DeclContext
+	{
+		public function __construct(DeclContext $context)
+		{
+		    parent::__construct($context);
+
+		    $this->copyFrom($context);
+	    }
+
+	    /**
+	     * @return array<TerminalNode>|TerminalNode|null
+	     */
+	    public function ID(?int $index = null)
+	    {
+	    	if ($index === null) {
+	    		return $this->getTokens(GolampiParser::ID);
+	    	}
+
+	        return $this->getToken(GolampiParser::ID, $index);
+	    }
+
+	    public function type(): ?TypeContext
+	    {
+	    	return $this->getTypedRuleContext(TypeContext::class, 0);
+	    }
+
+	    /**
+	     * @return array<ExprContext>|ExprContext|null
+	     */
+	    public function expr(?int $index = null)
+	    {
+	    	if ($index === null) {
+	    		return $this->getTypedRuleContexts(ExprContext::class);
+	    	}
+
+	        return $this->getTypedRuleContext(ExprContext::class, $index);
+	    }
+
+		public function accept(ParseTreeVisitor $visitor): mixed
+		{
+			if ($visitor instanceof GolampiVisitor) {
+			    return $visitor->visitVarDcl($this);
+		    }
+
+			return $visitor->visitChildren($this);
+		}
+	}
+
+	class ConstDclContext extends DeclContext
+	{
+		public function __construct(DeclContext $context)
+		{
+		    parent::__construct($context);
+
+		    $this->copyFrom($context);
+	    }
+
+	    public function ID(): ?TerminalNode
+	    {
+	        return $this->getToken(GolampiParser::ID, 0);
+	    }
+
+	    public function type(): ?TypeContext
+	    {
+	    	return $this->getTypedRuleContext(TypeContext::class, 0);
+	    }
+
+	    public function expr(): ?ExprContext
+	    {
+	    	return $this->getTypedRuleContext(ExprContext::class, 0);
+	    }
+
+		public function accept(ParseTreeVisitor $visitor): mixed
+		{
+			if ($visitor instanceof GolampiVisitor) {
+			    return $visitor->visitConstDcl($this);
+		    }
+
+			return $visitor->visitChildren($this);
+		}
+	}
+
+	class FuncDclContext extends DeclContext
+	{
+		public function __construct(DeclContext $context)
+		{
+		    parent::__construct($context);
+
+		    $this->copyFrom($context);
+	    }
+
+	    public function ID(): ?TerminalNode
+	    {
+	        return $this->getToken(GolampiParser::ID, 0);
+	    }
+
+	    public function stmt(): ?StmtContext
+	    {
+	    	return $this->getTypedRuleContext(StmtContext::class, 0);
+	    }
+
+	    public function paramList(): ?ParamListContext
+	    {
+	    	return $this->getTypedRuleContext(ParamListContext::class, 0);
+	    }
+
+	    public function returnTypeList(): ?ReturnTypeListContext
+	    {
+	    	return $this->getTypedRuleContext(ReturnTypeListContext::class, 0);
+	    }
+
+		public function accept(ParseTreeVisitor $visitor): mixed
+		{
+			if ($visitor instanceof GolampiVisitor) {
+			    return $visitor->visitFuncDcl($this);
+		    }
+
+			return $visitor->visitChildren($this);
+		}
+	}
+
+	class ShortVarDclContext extends DeclContext
+	{
+		public function __construct(DeclContext $context)
+		{
+		    parent::__construct($context);
+
+		    $this->copyFrom($context);
+	    }
+
+	    /**
+	     * @return array<TerminalNode>|TerminalNode|null
+	     */
+	    public function ID(?int $index = null)
+	    {
+	    	if ($index === null) {
+	    		return $this->getTokens(GolampiParser::ID);
+	    	}
+
+	        return $this->getToken(GolampiParser::ID, $index);
+	    }
+
+	    /**
+	     * @return array<ExprContext>|ExprContext|null
+	     */
+	    public function expr(?int $index = null)
+	    {
+	    	if ($index === null) {
+	    		return $this->getTypedRuleContexts(ExprContext::class);
+	    	}
+
+	        return $this->getTypedRuleContext(ExprContext::class, $index);
+	    }
+
+		public function accept(ParseTreeVisitor $visitor): mixed
+		{
+			if ($visitor instanceof GolampiVisitor) {
+			    return $visitor->visitShortVarDcl($this);
+		    }
+
+			return $visitor->visitChildren($this);
+		}
+	} 
+
+	class ParamListContext extends ParserRuleContext
+	{
+		public function __construct(?ParserRuleContext $parent, ?int $invokingState = null)
+		{
+			parent::__construct($parent, $invokingState);
+		}
+
+		public function getRuleIndex(): int
+		{
+		    return GolampiParser::RULE_paramList;
+	    }
+
+	    /**
+	     * @return array<ParamContext>|ParamContext|null
+	     */
+	    public function param(?int $index = null)
+	    {
+	    	if ($index === null) {
+	    		return $this->getTypedRuleContexts(ParamContext::class);
+	    	}
+
+	        return $this->getTypedRuleContext(ParamContext::class, $index);
+	    }
+
+		public function accept(ParseTreeVisitor $visitor): mixed
+		{
+			if ($visitor instanceof GolampiVisitor) {
+			    return $visitor->visitParamList($this);
+		    }
+
+			return $visitor->visitChildren($this);
+		}
+	} 
+
+	class ParamContext extends ParserRuleContext
+	{
+		public function __construct(?ParserRuleContext $parent, ?int $invokingState = null)
+		{
+			parent::__construct($parent, $invokingState);
+		}
+
+		public function getRuleIndex(): int
+		{
+		    return GolampiParser::RULE_param;
+	    }
+	 
+		public function copyFrom(ParserRuleContext $context): void
+		{
+			parent::copyFrom($context);
+
+		}
+	}
+
+	class RefParamContext extends ParamContext
+	{
+		public function __construct(ParamContext $context)
+		{
+		    parent::__construct($context);
+
+		    $this->copyFrom($context);
+	    }
+
+	    public function ID(): ?TerminalNode
+	    {
+	        return $this->getToken(GolampiParser::ID, 0);
+	    }
+
+	    public function type(): ?TypeContext
+	    {
+	    	return $this->getTypedRuleContext(TypeContext::class, 0);
+	    }
+
+		public function accept(ParseTreeVisitor $visitor): mixed
+		{
+			if ($visitor instanceof GolampiVisitor) {
+			    return $visitor->visitRefParam($this);
+		    }
+
+			return $visitor->visitChildren($this);
+		}
+	}
+
+	class ValueParamContext extends ParamContext
+	{
+		public function __construct(ParamContext $context)
+		{
+		    parent::__construct($context);
+
+		    $this->copyFrom($context);
+	    }
+
+	    public function ID(): ?TerminalNode
+	    {
+	        return $this->getToken(GolampiParser::ID, 0);
+	    }
+
+	    public function type(): ?TypeContext
+	    {
+	    	return $this->getTypedRuleContext(TypeContext::class, 0);
+	    }
+
+		public function accept(ParseTreeVisitor $visitor): mixed
+		{
+			if ($visitor instanceof GolampiVisitor) {
+			    return $visitor->visitValueParam($this);
+		    }
+
+			return $visitor->visitChildren($this);
+		}
+	} 
+
+	class ReturnTypeListContext extends ParserRuleContext
+	{
+		public function __construct(?ParserRuleContext $parent, ?int $invokingState = null)
+		{
+			parent::__construct($parent, $invokingState);
+		}
+
+		public function getRuleIndex(): int
+		{
+		    return GolampiParser::RULE_returnTypeList;
+	    }
+
+	    /**
+	     * @return array<TypeContext>|TypeContext|null
+	     */
+	    public function type(?int $index = null)
+	    {
+	    	if ($index === null) {
+	    		return $this->getTypedRuleContexts(TypeContext::class);
+	    	}
+
+	        return $this->getTypedRuleContext(TypeContext::class, $index);
+	    }
+
+		public function accept(ParseTreeVisitor $visitor): mixed
+		{
+			if ($visitor instanceof GolampiVisitor) {
+			    return $visitor->visitReturnTypeList($this);
+		    }
+
+			return $visitor->visitChildren($this);
+		}
+	} 
+
+	class StmtContext extends ParserRuleContext
+	{
+		public function __construct(?ParserRuleContext $parent, ?int $invokingState = null)
+		{
+			parent::__construct($parent, $invokingState);
+		}
+
+		public function getRuleIndex(): int
+		{
+		    return GolampiParser::RULE_stmt;
+	    }
+	 
+		public function copyFrom(ParserRuleContext $context): void
+		{
+			parent::copyFrom($context);
+
+		}
+	}
+
+	class ContinueStmtContext extends StmtContext
+	{
+		public function __construct(StmtContext $context)
+		{
+		    parent::__construct($context);
+
+		    $this->copyFrom($context);
+	    }
+
+		public function accept(ParseTreeVisitor $visitor): mixed
+		{
+			if ($visitor instanceof GolampiVisitor) {
+			    return $visitor->visitContinueStmt($this);
+		    }
+
+			return $visitor->visitChildren($this);
+		}
+	}
+
+	class SwitchStmtContext extends StmtContext
+	{
+		public function __construct(StmtContext $context)
+		{
+		    parent::__construct($context);
+
+		    $this->copyFrom($context);
+	    }
+
+	    public function expr(): ?ExprContext
+	    {
+	    	return $this->getTypedRuleContext(ExprContext::class, 0);
+	    }
+
+	    /**
+	     * @return array<CaseContext>|CaseContext|null
+	     */
+	    public function case(?int $index = null)
+	    {
+	    	if ($index === null) {
+	    		return $this->getTypedRuleContexts(CaseContext::class);
+	    	}
+
+	        return $this->getTypedRuleContext(CaseContext::class, $index);
+	    }
+
+		public function accept(ParseTreeVisitor $visitor): mixed
+		{
+			if ($visitor instanceof GolampiVisitor) {
+			    return $visitor->visitSwitchStmt($this);
+		    }
+
+			return $visitor->visitChildren($this);
+		}
+	}
+
+	class IfStmtContext extends StmtContext
+	{
+		public function __construct(StmtContext $context)
+		{
+		    parent::__construct($context);
+
+		    $this->copyFrom($context);
+	    }
+
+	    public function expr(): ?ExprContext
+	    {
+	    	return $this->getTypedRuleContext(ExprContext::class, 0);
+	    }
+
+	    /**
+	     * @return array<StmtContext>|StmtContext|null
+	     */
+	    public function stmt(?int $index = null)
+	    {
+	    	if ($index === null) {
+	    		return $this->getTypedRuleContexts(StmtContext::class);
+	    	}
+
+	        return $this->getTypedRuleContext(StmtContext::class, $index);
+	    }
+
+		public function accept(ParseTreeVisitor $visitor): mixed
+		{
+			if ($visitor instanceof GolampiVisitor) {
+			    return $visitor->visitIfStmt($this);
+		    }
+
+			return $visitor->visitChildren($this);
+		}
+	}
+
+	class ExprStmtContext extends StmtContext
+	{
+		public function __construct(StmtContext $context)
+		{
+		    parent::__construct($context);
+
+		    $this->copyFrom($context);
+	    }
+
+	    public function expr(): ?ExprContext
+	    {
+	    	return $this->getTypedRuleContext(ExprContext::class, 0);
+	    }
+
+		public function accept(ParseTreeVisitor $visitor): mixed
+		{
+			if ($visitor instanceof GolampiVisitor) {
+			    return $visitor->visitExprStmt($this);
+		    }
+
+			return $visitor->visitChildren($this);
+		}
+	}
+
+	class BreakStmtContext extends StmtContext
+	{
+		public function __construct(StmtContext $context)
+		{
+		    parent::__construct($context);
+
+		    $this->copyFrom($context);
+	    }
+
+		public function accept(ParseTreeVisitor $visitor): mixed
+		{
+			if ($visitor instanceof GolampiVisitor) {
+			    return $visitor->visitBreakStmt($this);
+		    }
+
+			return $visitor->visitChildren($this);
+		}
+	}
+
+	class BlockStmtContext extends StmtContext
+	{
+		public function __construct(StmtContext $context)
+		{
+		    parent::__construct($context);
+
+		    $this->copyFrom($context);
+	    }
+
+	    /**
+	     * @return array<InstContext>|InstContext|null
+	     */
+	    public function inst(?int $index = null)
+	    {
+	    	if ($index === null) {
+	    		return $this->getTypedRuleContexts(InstContext::class);
+	    	}
+
+	        return $this->getTypedRuleContext(InstContext::class, $index);
+	    }
+
+		public function accept(ParseTreeVisitor $visitor): mixed
+		{
+			if ($visitor instanceof GolampiVisitor) {
+			    return $visitor->visitBlockStmt($this);
+		    }
+
+			return $visitor->visitChildren($this);
+		}
+	}
+
+	class ForStmtContext extends StmtContext
+	{
+		public function __construct(StmtContext $context)
+		{
+		    parent::__construct($context);
+
+		    $this->copyFrom($context);
+	    }
+
+	    public function stmt(): ?StmtContext
+	    {
+	    	return $this->getTypedRuleContext(StmtContext::class, 0);
+	    }
+
+	    public function forInit(): ?ForInitContext
+	    {
+	    	return $this->getTypedRuleContext(ForInitContext::class, 0);
+	    }
+
+	    /**
+	     * @return array<ExprContext>|ExprContext|null
+	     */
+	    public function expr(?int $index = null)
+	    {
+	    	if ($index === null) {
+	    		return $this->getTypedRuleContexts(ExprContext::class);
+	    	}
+
+	        return $this->getTypedRuleContext(ExprContext::class, $index);
+	    }
+
+		public function accept(ParseTreeVisitor $visitor): mixed
+		{
+			if ($visitor instanceof GolampiVisitor) {
+			    return $visitor->visitForStmt($this);
+		    }
+
+			return $visitor->visitChildren($this);
+		}
+	}
+
+	class ReturnStmtContext extends StmtContext
+	{
+		public function __construct(StmtContext $context)
+		{
+		    parent::__construct($context);
+
+		    $this->copyFrom($context);
+	    }
+
+	    public function expList(): ?ExpListContext
+	    {
+	    	return $this->getTypedRuleContext(ExpListContext::class, 0);
+	    }
+
+		public function accept(ParseTreeVisitor $visitor): mixed
+		{
+			if ($visitor instanceof GolampiVisitor) {
+			    return $visitor->visitReturnStmt($this);
+		    }
+
+			return $visitor->visitChildren($this);
+		}
+	} 
+
+	class InstContext extends ParserRuleContext
+	{
+		public function __construct(?ParserRuleContext $parent, ?int $invokingState = null)
+		{
+			parent::__construct($parent, $invokingState);
+		}
+
+		public function getRuleIndex(): int
+		{
+		    return GolampiParser::RULE_inst;
+	    }
+
+	    public function decl(): ?DeclContext
+	    {
+	    	return $this->getTypedRuleContext(DeclContext::class, 0);
+	    }
+
+	    public function stmt(): ?StmtContext
+	    {
+	    	return $this->getTypedRuleContext(StmtContext::class, 0);
+	    }
+
+		public function accept(ParseTreeVisitor $visitor): mixed
+		{
+			if ($visitor instanceof GolampiVisitor) {
+			    return $visitor->visitInst($this);
+		    }
+
+			return $visitor->visitChildren($this);
+		}
+	} 
+
+	class ForInitContext extends ParserRuleContext
+	{
+		public function __construct(?ParserRuleContext $parent, ?int $invokingState = null)
+		{
+			parent::__construct($parent, $invokingState);
+		}
+
+		public function getRuleIndex(): int
+		{
+		    return GolampiParser::RULE_forInit;
+	    }
+
+	    public function decl(): ?DeclContext
+	    {
+	    	return $this->getTypedRuleContext(DeclContext::class, 0);
+	    }
+
+	    public function expr(): ?ExprContext
+	    {
+	    	return $this->getTypedRuleContext(ExprContext::class, 0);
+	    }
+
+		public function accept(ParseTreeVisitor $visitor): mixed
+		{
+			if ($visitor instanceof GolampiVisitor) {
+			    return $visitor->visitForInit($this);
+		    }
+
+			return $visitor->visitChildren($this);
+		}
+	} 
+
+	class CaseContext extends ParserRuleContext
+	{
+		public function __construct(?ParserRuleContext $parent, ?int $invokingState = null)
+		{
+			parent::__construct($parent, $invokingState);
+		}
+
+		public function getRuleIndex(): int
+		{
+		    return GolampiParser::RULE_case;
+	    }
+	 
+		public function copyFrom(ParserRuleContext $context): void
+		{
+			parent::copyFrom($context);
+
+		}
+	}
+
+	class CaseAltContext extends CaseContext
+	{
+		public function __construct(CaseContext $context)
+		{
+		    parent::__construct($context);
+
+		    $this->copyFrom($context);
+	    }
+
+	    /**
+	     * @return array<ExprContext>|ExprContext|null
+	     */
+	    public function expr(?int $index = null)
+	    {
+	    	if ($index === null) {
+	    		return $this->getTypedRuleContexts(ExprContext::class);
+	    	}
+
+	        return $this->getTypedRuleContext(ExprContext::class, $index);
+	    }
+
+	    public function stmt(): ?StmtContext
+	    {
+	    	return $this->getTypedRuleContext(StmtContext::class, 0);
+	    }
+
+		public function accept(ParseTreeVisitor $visitor): mixed
+		{
+			if ($visitor instanceof GolampiVisitor) {
+			    return $visitor->visitCaseAlt($this);
+		    }
+
+			return $visitor->visitChildren($this);
+		}
+	}
+
+	class DefaultContext extends CaseContext
+	{
+		public function __construct(CaseContext $context)
+		{
+		    parent::__construct($context);
+
+		    $this->copyFrom($context);
+	    }
+
+	    public function stmt(): ?StmtContext
+	    {
+	    	return $this->getTypedRuleContext(StmtContext::class, 0);
+	    }
+
+		public function accept(ParseTreeVisitor $visitor): mixed
+		{
+			if ($visitor instanceof GolampiVisitor) {
+			    return $visitor->visitDefault($this);
+		    }
+
+			return $visitor->visitChildren($this);
+		}
+	} 
+
+	class ExprContext extends ParserRuleContext
+	{
+		public function __construct(?ParserRuleContext $parent, ?int $invokingState = null)
+		{
+			parent::__construct($parent, $invokingState);
+		}
+
+		public function getRuleIndex(): int
+		{
+		    return GolampiParser::RULE_expr;
+	    }
+	 
+		public function copyFrom(ParserRuleContext $context): void
+		{
+			parent::copyFrom($context);
+
+		}
+	}
+
+	class CalleeContext extends ExprContext
+	{
+		public function __construct(ExprContext $context)
+		{
+		    parent::__construct($context);
+
+		    $this->copyFrom($context);
+	    }
+
+	    public function expr(): ?ExprContext
+	    {
+	    	return $this->getTypedRuleContext(ExprContext::class, 0);
+	    }
+
+	    /**
+	     * @return array<CallContext>|CallContext|null
+	     */
+	    public function call(?int $index = null)
+	    {
+	    	if ($index === null) {
+	    		return $this->getTypedRuleContexts(CallContext::class);
+	    	}
+
+	        return $this->getTypedRuleContext(CallContext::class, $index);
+	    }
+
+		public function accept(ParseTreeVisitor $visitor): mixed
+		{
+			if ($visitor instanceof GolampiVisitor) {
+			    return $visitor->visitCallee($this);
+		    }
+
+			return $visitor->visitChildren($this);
+		}
+	}
+
+	class OrContext extends ExprContext
+	{
+		/**
+		 * @var Token|null $op
+		 */
+		public $op;
+
+		public function __construct(ExprContext $context)
+		{
+		    parent::__construct($context);
+
+		    $this->copyFrom($context);
+	    }
+
+	    /**
+	     * @return array<ExprContext>|ExprContext|null
+	     */
+	    public function expr(?int $index = null)
+	    {
+	    	if ($index === null) {
+	    		return $this->getTypedRuleContexts(ExprContext::class);
+	    	}
+
+	        return $this->getTypedRuleContext(ExprContext::class, $index);
+	    }
+
+		public function accept(ParseTreeVisitor $visitor): mixed
+		{
+			if ($visitor instanceof GolampiVisitor) {
+			    return $visitor->visitOr($this);
+		    }
+
+			return $visitor->visitChildren($this);
+		}
+	}
+
+	class AddSubContext extends ExprContext
+	{
+		/**
+		 * @var Token|null $op
+		 */
+		public $op;
+
+		public function __construct(ExprContext $context)
+		{
+		    parent::__construct($context);
+
+		    $this->copyFrom($context);
+	    }
+
+	    /**
+	     * @return array<ExprContext>|ExprContext|null
+	     */
+	    public function expr(?int $index = null)
+	    {
+	    	if ($index === null) {
+	    		return $this->getTypedRuleContexts(ExprContext::class);
+	    	}
+
+	        return $this->getTypedRuleContext(ExprContext::class, $index);
+	    }
+
+		public function accept(ParseTreeVisitor $visitor): mixed
+		{
+			if ($visitor instanceof GolampiVisitor) {
+			    return $visitor->visitAddSub($this);
+		    }
+
+			return $visitor->visitChildren($this);
+		}
+	}
+
+	class ParensContext extends ExprContext
+	{
+		public function __construct(ExprContext $context)
+		{
+		    parent::__construct($context);
+
+		    $this->copyFrom($context);
+	    }
+
+	    public function expr(): ?ExprContext
+	    {
+	    	return $this->getTypedRuleContext(ExprContext::class, 0);
+	    }
+
+		public function accept(ParseTreeVisitor $visitor): mixed
+		{
+			if ($visitor instanceof GolampiVisitor) {
+			    return $visitor->visitParens($this);
+		    }
+
+			return $visitor->visitChildren($this);
+		}
+	}
+
+	class RelationalContext extends ExprContext
+	{
+		/**
+		 * @var Token|null $op
+		 */
+		public $op;
+
+		public function __construct(ExprContext $context)
+		{
+		    parent::__construct($context);
+
+		    $this->copyFrom($context);
+	    }
+
+	    /**
+	     * @return array<ExprContext>|ExprContext|null
+	     */
+	    public function expr(?int $index = null)
+	    {
+	    	if ($index === null) {
+	    		return $this->getTypedRuleContexts(ExprContext::class);
+	    	}
+
+	        return $this->getTypedRuleContext(ExprContext::class, $index);
+	    }
+
+		public function accept(ParseTreeVisitor $visitor): mixed
+		{
+			if ($visitor instanceof GolampiVisitor) {
+			    return $visitor->visitRelational($this);
+		    }
+
+			return $visitor->visitChildren($this);
+		}
+	}
+
+	class StringContext extends ExprContext
+	{
+		public function __construct(ExprContext $context)
+		{
+		    parent::__construct($context);
+
+		    $this->copyFrom($context);
+	    }
+
+	    public function STRING(): ?TerminalNode
+	    {
+	        return $this->getToken(GolampiParser::STRING, 0);
+	    }
+
+		public function accept(ParseTreeVisitor $visitor): mixed
+		{
+			if ($visitor instanceof GolampiVisitor) {
+			    return $visitor->visitString($this);
+		    }
+
+			return $visitor->visitChildren($this);
+		}
+	}
+
+	class IntContext extends ExprContext
+	{
+		public function __construct(ExprContext $context)
+		{
+		    parent::__construct($context);
+
+		    $this->copyFrom($context);
+	    }
+
+	    public function INT(): ?TerminalNode
+	    {
+	        return $this->getToken(GolampiParser::INT, 0);
+	    }
+
+		public function accept(ParseTreeVisitor $visitor): mixed
+		{
+			if ($visitor instanceof GolampiVisitor) {
+			    return $visitor->visitInt($this);
+		    }
+
+			return $visitor->visitChildren($this);
+		}
+	}
+
+	class FloatContext extends ExprContext
+	{
+		public function __construct(ExprContext $context)
+		{
+		    parent::__construct($context);
+
+		    $this->copyFrom($context);
+	    }
+
+	    public function FLOAT(): ?TerminalNode
+	    {
+	        return $this->getToken(GolampiParser::FLOAT, 0);
+	    }
+
+		public function accept(ParseTreeVisitor $visitor): mixed
+		{
+			if ($visitor instanceof GolampiVisitor) {
+			    return $visitor->visitFloat($this);
+		    }
+
+			return $visitor->visitChildren($this);
+		}
+	}
+
+	class MulDivModContext extends ExprContext
+	{
+		/**
+		 * @var Token|null $op
+		 */
+		public $op;
+
+		public function __construct(ExprContext $context)
+		{
+		    parent::__construct($context);
+
+		    $this->copyFrom($context);
+	    }
+
+	    /**
+	     * @return array<ExprContext>|ExprContext|null
+	     */
+	    public function expr(?int $index = null)
+	    {
+	    	if ($index === null) {
+	    		return $this->getTypedRuleContexts(ExprContext::class);
+	    	}
+
+	        return $this->getTypedRuleContext(ExprContext::class, $index);
+	    }
+
+		public function accept(ParseTreeVisitor $visitor): mixed
+		{
+			if ($visitor instanceof GolampiVisitor) {
+			    return $visitor->visitMulDivMod($this);
+		    }
+
+			return $visitor->visitChildren($this);
+		}
+	}
+
+	class BoolContext extends ExprContext
+	{
+		public function __construct(ExprContext $context)
+		{
+		    parent::__construct($context);
+
+		    $this->copyFrom($context);
+	    }
+
+	    public function BOOL(): ?TerminalNode
+	    {
+	        return $this->getToken(GolampiParser::BOOL, 0);
+	    }
+
+		public function accept(ParseTreeVisitor $visitor): mixed
+		{
+			if ($visitor instanceof GolampiVisitor) {
+			    return $visitor->visitBool($this);
+		    }
+
+			return $visitor->visitChildren($this);
+		}
+	}
+
+	class AndContext extends ExprContext
+	{
+		/**
+		 * @var Token|null $op
+		 */
+		public $op;
+
+		public function __construct(ExprContext $context)
+		{
+		    parent::__construct($context);
+
+		    $this->copyFrom($context);
+	    }
+
+	    /**
+	     * @return array<ExprContext>|ExprContext|null
+	     */
+	    public function expr(?int $index = null)
+	    {
+	    	if ($index === null) {
+	    		return $this->getTypedRuleContexts(ExprContext::class);
+	    	}
+
+	        return $this->getTypedRuleContext(ExprContext::class, $index);
+	    }
+
+		public function accept(ParseTreeVisitor $visitor): mixed
+		{
+			if ($visitor instanceof GolampiVisitor) {
+			    return $visitor->visitAnd($this);
+		    }
+
+			return $visitor->visitChildren($this);
+		}
+	}
+
+	class ArrayLiteralExprContext extends ExprContext
+	{
+		public function __construct(ExprContext $context)
+		{
+		    parent::__construct($context);
+
+		    $this->copyFrom($context);
+	    }
+
+	    public function type(): ?TypeContext
+	    {
+	    	return $this->getTypedRuleContext(TypeContext::class, 0);
+	    }
+
+	    public function expList(): ?ExpListContext
+	    {
+	    	return $this->getTypedRuleContext(ExpListContext::class, 0);
+	    }
+
+		public function accept(ParseTreeVisitor $visitor): mixed
+		{
+			if ($visitor instanceof GolampiVisitor) {
+			    return $visitor->visitArrayLiteralExpr($this);
+		    }
+
+			return $visitor->visitChildren($this);
+		}
+	}
+
+	class AssignContext extends ExprContext
+	{
+		public function __construct(ExprContext $context)
+		{
+		    parent::__construct($context);
+
+		    $this->copyFrom($context);
+	    }
+
+	    /**
+	     * @return array<ExprContext>|ExprContext|null
+	     */
+	    public function expr(?int $index = null)
+	    {
+	    	if ($index === null) {
+	    		return $this->getTypedRuleContexts(ExprContext::class);
+	    	}
+
+	        return $this->getTypedRuleContext(ExprContext::class, $index);
+	    }
+
+	    public function asgnOp(): ?AsgnOpContext
+	    {
+	    	return $this->getTypedRuleContext(AsgnOpContext::class, 0);
+	    }
+
+		public function accept(ParseTreeVisitor $visitor): mixed
+		{
+			if ($visitor instanceof GolampiVisitor) {
+			    return $visitor->visitAssign($this);
+		    }
+
+			return $visitor->visitChildren($this);
+		}
+	}
+
+	class NegateContext extends ExprContext
+	{
+		public function __construct(ExprContext $context)
+		{
+		    parent::__construct($context);
+
+		    $this->copyFrom($context);
+	    }
+
+	    public function expr(): ?ExprContext
+	    {
+	    	return $this->getTypedRuleContext(ExprContext::class, 0);
+	    }
+
+		public function accept(ParseTreeVisitor $visitor): mixed
+		{
+			if ($visitor instanceof GolampiVisitor) {
+			    return $visitor->visitNegate($this);
+		    }
+
+			return $visitor->visitChildren($this);
+		}
+	}
+
+	class IdContext extends ExprContext
+	{
+		public function __construct(ExprContext $context)
+		{
+		    parent::__construct($context);
+
+		    $this->copyFrom($context);
+	    }
+
+	    public function ID(): ?TerminalNode
+	    {
+	        return $this->getToken(GolampiParser::ID, 0);
+	    }
+
+		public function accept(ParseTreeVisitor $visitor): mixed
+		{
+			if ($visitor instanceof GolampiVisitor) {
+			    return $visitor->visitId($this);
+		    }
+
+			return $visitor->visitChildren($this);
+		}
+	}
+
+	class EqualityContext extends ExprContext
+	{
+		/**
+		 * @var Token|null $op
+		 */
+		public $op;
+
+		public function __construct(ExprContext $context)
+		{
+		    parent::__construct($context);
+
+		    $this->copyFrom($context);
+	    }
+
+	    /**
+	     * @return array<ExprContext>|ExprContext|null
+	     */
+	    public function expr(?int $index = null)
+	    {
+	    	if ($index === null) {
+	    		return $this->getTypedRuleContexts(ExprContext::class);
+	    	}
+
+	        return $this->getTypedRuleContext(ExprContext::class, $index);
+	    }
+
+		public function accept(ParseTreeVisitor $visitor): mixed
+		{
+			if ($visitor instanceof GolampiVisitor) {
+			    return $visitor->visitEquality($this);
+		    }
+
+			return $visitor->visitChildren($this);
+		}
+	} 
+
+	class CallContext extends ParserRuleContext
+	{
+		public function __construct(?ParserRuleContext $parent, ?int $invokingState = null)
+		{
+			parent::__construct($parent, $invokingState);
+		}
+
+		public function getRuleIndex(): int
+		{
+		    return GolampiParser::RULE_call;
+	    }
+	 
+		public function copyFrom(ParserRuleContext $context): void
+		{
+			parent::copyFrom($context);
+
+		}
+	}
+
+	class FuncCallContext extends CallContext
+	{
+		public function __construct(CallContext $context)
+		{
+		    parent::__construct($context);
+
+		    $this->copyFrom($context);
+	    }
+
+	    public function expList(): ?ExpListContext
+	    {
+	    	return $this->getTypedRuleContext(ExpListContext::class, 0);
+	    }
+
+		public function accept(ParseTreeVisitor $visitor): mixed
+		{
+			if ($visitor instanceof GolampiVisitor) {
+			    return $visitor->visitFuncCall($this);
+		    }
+
+			return $visitor->visitChildren($this);
+		}
+	}
+
+	class ArrayAccessContext extends CallContext
+	{
+		public function __construct(CallContext $context)
+		{
+		    parent::__construct($context);
+
+		    $this->copyFrom($context);
+	    }
+
+	    public function expr(): ?ExprContext
+	    {
+	    	return $this->getTypedRuleContext(ExprContext::class, 0);
+	    }
+
+		public function accept(ParseTreeVisitor $visitor): mixed
+		{
+			if ($visitor instanceof GolampiVisitor) {
+			    return $visitor->visitArrayAccess($this);
+		    }
+
+			return $visitor->visitChildren($this);
+		}
+	} 
+
+	class ExpListContext extends ParserRuleContext
+	{
+		public function __construct(?ParserRuleContext $parent, ?int $invokingState = null)
+		{
+			parent::__construct($parent, $invokingState);
+		}
+
+		public function getRuleIndex(): int
+		{
+		    return GolampiParser::RULE_expList;
+	    }
+
+	    /**
+	     * @return array<ExprContext>|ExprContext|null
+	     */
+	    public function expr(?int $index = null)
+	    {
+	    	if ($index === null) {
+	    		return $this->getTypedRuleContexts(ExprContext::class);
+	    	}
+
+	        return $this->getTypedRuleContext(ExprContext::class, $index);
+	    }
+
+		public function accept(ParseTreeVisitor $visitor): mixed
+		{
+			if ($visitor instanceof GolampiVisitor) {
+			    return $visitor->visitExpList($this);
+		    }
+
+			return $visitor->visitChildren($this);
+		}
+	} 
+
+	class AsgnOpContext extends ParserRuleContext
+	{
+		public function __construct(?ParserRuleContext $parent, ?int $invokingState = null)
+		{
+			parent::__construct($parent, $invokingState);
+		}
+
+		public function getRuleIndex(): int
+		{
+		    return GolampiParser::RULE_asgnOp;
+	    }
+
+		public function accept(ParseTreeVisitor $visitor): mixed
+		{
+			if ($visitor instanceof GolampiVisitor) {
+			    return $visitor->visitAsgnOp($this);
+		    }
+
+			return $visitor->visitChildren($this);
+		}
+	} 
+
+	class PrimitiveContext extends ParserRuleContext
+	{
+		public function __construct(?ParserRuleContext $parent, ?int $invokingState = null)
+		{
+			parent::__construct($parent, $invokingState);
+		}
+
+		public function getRuleIndex(): int
+		{
+		    return GolampiParser::RULE_primitive;
+	    }
+
+		public function accept(ParseTreeVisitor $visitor): mixed
+		{
+			if ($visitor instanceof GolampiVisitor) {
+			    return $visitor->visitPrimitive($this);
+		    }
+
+			return $visitor->visitChildren($this);
+		}
+	} 
+
+	class TypeContext extends ParserRuleContext
+	{
+		public function __construct(?ParserRuleContext $parent, ?int $invokingState = null)
+		{
+			parent::__construct($parent, $invokingState);
+		}
+
+		public function getRuleIndex(): int
+		{
+		    return GolampiParser::RULE_type;
+	    }
+	 
+		public function copyFrom(ParserRuleContext $context): void
+		{
+			parent::copyFrom($context);
+
+		}
+	}
+
+	class ArrayTypeAltContext extends TypeContext
+	{
+		public function __construct(TypeContext $context)
+		{
+		    parent::__construct($context);
+
+		    $this->copyFrom($context);
+	    }
+
+	    public function primitive(): ?PrimitiveContext
+	    {
+	    	return $this->getTypedRuleContext(PrimitiveContext::class, 0);
+	    }
+
+	    /**
+	     * @return array<ExprContext>|ExprContext|null
+	     */
+	    public function expr(?int $index = null)
+	    {
+	    	if ($index === null) {
+	    		return $this->getTypedRuleContexts(ExprContext::class);
+	    	}
+
+	        return $this->getTypedRuleContext(ExprContext::class, $index);
+	    }
+
+		public function accept(ParseTreeVisitor $visitor): mixed
+		{
+			if ($visitor instanceof GolampiVisitor) {
+			    return $visitor->visitArrayTypeAlt($this);
+		    }
+
+			return $visitor->visitChildren($this);
+		}
+	}
+
+	class PrimitiveTypeContext extends TypeContext
+	{
+		public function __construct(TypeContext $context)
+		{
+		    parent::__construct($context);
+
+		    $this->copyFrom($context);
+	    }
+
+	    public function primitive(): ?PrimitiveContext
+	    {
+	    	return $this->getTypedRuleContext(PrimitiveContext::class, 0);
+	    }
+
+		public function accept(ParseTreeVisitor $visitor): mixed
+		{
+			if ($visitor instanceof GolampiVisitor) {
+			    return $visitor->visitPrimitiveType($this);
+		    }
+
+			return $visitor->visitChildren($this);
+		}
+	} 
+}

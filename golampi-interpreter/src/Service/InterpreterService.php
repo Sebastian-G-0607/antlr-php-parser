@@ -5,7 +5,12 @@ namespace App\Service;
 use Antlr\Antlr4\Runtime\CommonTokenStream;
 use Antlr\Antlr4\Runtime\Error\Listeners\DiagnosticErrorListener;
 use Antlr\Antlr4\Runtime\InputStream;
-use App\Interpreter\Visitor\InterpreterVisitor;
+use GolampiLexer;
+use GolampiParser;
+use InterpreterVisitor;
+use LexicalErrorListener;
+use SyntaxErrorListener;
+use DeclarationVisitor;
 use Exception;
 
 class InterpreterService
@@ -18,39 +23,30 @@ class InterpreterService
     public function interpret(string $code): array
     {
         try {
-            
-            // 1. Crear el input stream con el código
             $input = InputStream::fromString($code);
+            $lexer = new GolampiLexer($input);
+
+            $lexer->removeErrorListeners();
+            $lexer->addErrorListener(new LexicalErrorListener());
+
+            $tokens = new CommonTokenStream($lexer);
+            $parser = new GolampiParser($tokens);
+            $parser->addErrorListener(new DiagnosticErrorListener());
+
+            $parser->removeErrorListeners();
+            $lexer->addErrorListener(new SyntaxErrorListener());
+
+            $tree = $parser->start();
+
+            $declarationsVisitor = new DeclarationVisitor();
+            $declarationsVisitor->visit($tree);
+
+            $visitor = new InterpreterVisitor();
+            $result = $visitor->visit($tree);
+            $console = $visitor->output;
             
-            // 2. Crear el lexer
-            // $lexer = new GolampiLexer($input);
-            // throw new Exception("");
-            
-            // 3. Crear el stream de tokens
-            // $tokens = new CommonTokenStream($lexer);
-            
-            // 4. Crear el parser
-            // $parser = new GolampiParser($tokens);
-            
-            // 5. Agregar error listeners si es necesario
-            // $parser->addErrorListener(new DiagnosticErrorListener());
-            
-            // 6. Obtener el árbol de sintaxis
-            // $tree = $parser->program();
-            
-            // 7. Crear el visitor y visitar el árbol
-            // $visitor = new InterpreterVisitor();
-            // $result = $visitor->visit($tree);
-            
-            // Por ahora, retornamos un resultado de ejemplo
             return [
-                'output' => 'ANTLR necesita generar las clases primero. Ver instrucciones abajo.',
-                'instructions' => [
-                    '1. Genera las clases con ANTLR desde tu gramática Golampi.g4',
-                    '2. Comando: java -jar antlr-4.x-complete.jar -Dlanguage=PHP -visitor -o src/Interpreter/ANTLR grammar/Golampi.g4',
-                    '3. Descomenta el código en InterpreterService.php',
-                    '4. Implementa el InterpreterVisitor.php'
-                ],
+                'output' => $console,
                 'parsed' => true
             ];
             

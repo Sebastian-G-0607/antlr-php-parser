@@ -1,11 +1,12 @@
 grammar Golampi;
 
-start   : decl* EOF
+start   : decl+ EOF
         ;
 
-decl            : 'var' ID (',' ID)* type? ('=' expr (',' expr)*)?              # VarDcl
+decl            : 'var' ID (',' ID)* type ('=' expr (',' expr)*)?               # VarDcl
                 | 'const' ID type '=' expr                                      # ConstDcl
                 | 'func' ID '(' paramList? ')' returnTypeList? '{' stmt '}'     # FuncDcl
+                | ID (',' ID)* ('=' expr (',' expr)*)?                          # ShortVarDcl
                 ;
 
 paramList       : param (',' param)*
@@ -77,7 +78,7 @@ primitive : 'int'
           | 'string'  
           ;
 
-type    : primitive
+type    : primitive                             # PrimitiveType
         | ('[' expr ']')+ primitive             # ArrayTypeAlt
         ;
 
