@@ -34,7 +34,6 @@ class LexicalErrorListener extends BaseErrorListener
         string $msg,
         ?RecognitionException $e
     ): void {
-        echo "Lexical error in line $line, column $charPositionInLine: $msg\n";
         throw new ParseCancellationException("Lexical error in line $line:$charPositionInLine - $msg");
     }
 }
@@ -49,7 +48,6 @@ class SyntaxErrorListener extends BaseErrorListener
         string $msg,
         ?RecognitionException $e
     ): void {
-        echo "Syntax error in line $line, column $charPositionInLine: $msg\n";
         throw new ParseCancellationException("Syntax error in line $line:$charPositionInLine - $msg");
     }
 }

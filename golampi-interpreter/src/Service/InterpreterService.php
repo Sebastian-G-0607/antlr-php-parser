@@ -1,17 +1,8 @@
 <?php
 
-namespace App\Service;
-
 use Antlr\Antlr4\Runtime\CommonTokenStream;
 use Antlr\Antlr4\Runtime\Error\Listeners\DiagnosticErrorListener;
 use Antlr\Antlr4\Runtime\InputStream;
-use GolampiLexer;
-use GolampiParser;
-use InterpreterVisitor;
-use LexicalErrorListener;
-use SyntaxErrorListener;
-use DeclarationVisitor;
-use Exception;
 
 class InterpreterService
 {
@@ -22,36 +13,61 @@ class InterpreterService
      */
     public function interpret(string $code): array
     {
+        $consoleOutput = "";
         try {
+            // --- 1. Análisis Léxico ---
             $input = InputStream::fromString($code);
             $lexer = new GolampiLexer($input);
-
+            
+            // Limpiar y asignar Listener Léxico
             $lexer->removeErrorListeners();
-            $lexer->addErrorListener(new LexicalErrorListener());
+            $lexicalListener = new LexicalErrorListener();
+            $lexer->addErrorListener($lexicalListener);
 
             $tokens = new CommonTokenStream($lexer);
+
+            // --- 2. Análisis Sintáctico ---
             $parser = new GolampiParser($tokens);
-            $parser->addErrorListener(new DiagnosticErrorListener());
-
+            
+            // Limpiar y asignar Listener Sintáctico
             $parser->removeErrorListeners();
-            $lexer->addErrorListener(new SyntaxErrorListener());
+            $syntaxListener = new SyntaxErrorListener();
+            $parser->addErrorListener($syntaxListener);
 
+            // Generar el AST (Árbol de Sintaxis Abstracta)
             $tree = $parser->start();
 
+            // VALIDACIÓN: Detenerse si hay errores léxicos o sintácticos
+            // if ($lexicalListener->hasErrors() || $syntaxListener->hasErrors()) {
+            //     throw new \Exception("Se encontraron errores de sintaxis. Compilación detenida.");
+            // }
+
+            // --- 3. Primera Pasada: Declaraciones (Globales y Funciones) ---
             $declarationsVisitor = new DeclarationVisitor();
             $declarationsVisitor->visit($tree);
 
-            $visitor = new InterpreterVisitor();
-            $result = $visitor->visit($tree);
-            $console = $visitor->output;
+            // Extraer el estado recolectado
+            $globalEnv = $declarationsVisitor->currentEnvironment;
+            $functionsMap = $declarationsVisitor->functions;
+
+            // --- 4. Segunda Pasada: Ejecución ---
+            $visitor = new InterpreterVisitor($globalEnv, $functionsMap);
             
-            return [
-                'output' => $console,
-                'parsed' => true
-            ];
+            // Arrancar el programa desde el punto de entrada
+            $visitor->executeMain();
             
-        } catch (Exception $e) {
-            throw new Exception("Error durante el parseo: " . $e->getMessage());
+            // Obtener la salida
+            $consoleOutput = $visitor->output;
+
+        } catch (\Exception $e) {
+            // Capturamos cualquier SemanticError lanzado por los visitors
+            $consoleOutput = "Error en tiempo de ejecución: " . $e->getMessage();
         }
+
+        return [
+            'output' => $consoleOutput,
+            // Puede retornar también el entorno final si le sirve para debugging
+            'environment' => isset($globalEnv) ? $globalEnv->variables : [] 
+        ];
     }
 }

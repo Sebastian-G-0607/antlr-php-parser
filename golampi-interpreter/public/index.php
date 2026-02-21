@@ -20,15 +20,6 @@ $app->setBasePath('/api');
 // Middleware de logging
 $app->add(new LoggingMiddleware($logger));
 
-// Middleware para CORS
-$app->add(function (Request $request, $handler) {
-    $response = $handler->handle($request);
-    return $response
-        ->withHeader('Access-Control-Allow-Origin', '*')
-        ->withHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization')
-        ->withHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
-});
-
 $app->addBodyParsingMiddleware();
 
 $errorMiddleware = $app->addErrorMiddleware(true, true, true);
@@ -76,7 +67,32 @@ $errorMiddleware->setDefaultErrorHandler(function (
     $response = $app->getResponseFactory()->createResponse($statusCode);
     $response->getBody()->write(json_encode($error, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
     
-    return $response->withHeader('Content-Type', 'application/json');
+    return $response
+        ->withHeader('Content-Type', 'application/json')
+        ->withHeader('Access-Control-Allow-Origin', 'http://localhost:5173')
+        ->withHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With')
+        ->withHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS')
+        ->withHeader('Access-Control-Allow-Credentials', 'true');
+});
+
+// Middleware CORS — debe añadirse DESPUÉS del error middleware para envolverlo
+$app->add(function (Request $request, $handler) use ($app) {
+    if ($request->getMethod() === 'OPTIONS') {
+        $response = $app->getResponseFactory()->createResponse(204);
+        return $response
+            ->withHeader('Access-Control-Allow-Origin', 'http://localhost:5173')
+            ->withHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With')
+            ->withHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS')
+            ->withHeader('Access-Control-Allow-Credentials', 'true')
+            ->withHeader('Access-Control-Max-Age', '86400');
+    }
+
+    $response = $handler->handle($request);
+    return $response
+        ->withHeader('Access-Control-Allow-Origin', 'http://localhost:5173')
+        ->withHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With')
+        ->withHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS')
+        ->withHeader('Access-Control-Allow-Credentials', 'true');
 });
 
 // Manejar preflight requests OPTIONS
@@ -85,7 +101,7 @@ $app->options('/{routes:.+}', function (Request $request, Response $response) {
 });
 
 // Endpoint para parsear código
-$app->post('/api/parse', function (Request $request, Response $response) {
+$app->post('/parse', function (Request $request, Response $response) {
     $controller = new ParserController();
     return $controller->parse($request, $response);
 });

@@ -2,11 +2,12 @@
 
 namespace App\Controller;
 
-use App\Service\InterpreterService;
+use InterpreterService;
 use App\Service\Logger;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Exception;
+
 
 class ParserController
 {

@@ -1,19 +1,76 @@
-# --- Dependencias ---
-# Slim y otras librerías instaladas por Composer
-**/vendor/
+### Node / React ###
+# dependencies
+node_modules/
 
-# --- Configuración y Secretos ---
-# Nunca subas tus credenciales de base de datos
+# build outputs
+/dist
+/build
+/public/build
+
+# Vite / dev
+/.vite
+.vite
+.cache/
+
+# logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# env files
 .env
+.env.*
 .env.local
 
-# --- Archivos de Sistema y Editores ---
+# OS files
 .DS_Store
 Thumbs.db
+
+# editors/IDE
 .vscode/
 .idea/
 
-# --- Logs y Temporales ---
-# Si decides crear carpetas para logs o caché en el futuro
-/logs/*.log
+# test coverage
+/coverage
+
+### PHP / Composer ###
+# Composer vendor
+/vendor/
+**/vendor/
+
+# Composer files
+composer.lock
+composer.phar
+
+# PHPUnit and cache
+.phpunit.result.cache
+phpunit.xml
+phpunit.xml.dist
+
+# Laravel / frameworks (optional)
+/storage/
+/bootstrap/cache/
+/.php_cs.cache
+
+# logs and temp
+/logs/
 /tmp/
+*.log
+
+### Miscellaneous ###
+# IDE metadata
+.phpstorm.meta.php
+
+# Generated files
+/.idea
+
+# Package manager lockfiles (optional)
+package-lock.json
+pnpm-lock.yaml
+yarn.lock
+
+# Public build artifacts
+/client/dist
+
+# End of .gitignore

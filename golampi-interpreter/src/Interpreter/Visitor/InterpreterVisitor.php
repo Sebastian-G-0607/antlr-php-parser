@@ -2,12 +2,13 @@
 
 use Context\CalleeContext;
 use Context\ArrayAccessContext;
+use Context\ExpListContext;
 use Context\FuncCallContext;
-use Exception;
 
 
 class InterpreterVisitor extends GolampiBaseVisitor
 {
+    use ExpresionesHandler;
     public string $output;
     public array $functions = [];
     public Environment $currentEnvironment;
@@ -15,6 +16,8 @@ class InterpreterVisitor extends GolampiBaseVisitor
     public function __construct(Environment $globalEnvironment, array $functions){
         $this->currentEnvironment = $globalEnvironment;
         $this->functions = $functions;
+        $this->output = "";
+        Embeded::Generate($this->currentEnvironment);
     }
 
     // ejecutar main
@@ -37,22 +40,26 @@ class InterpreterVisitor extends GolampiBaseVisitor
     {
         $callee = $this->visit($context->expr());
 
-        foreach ($context->call() as $call) {
-            if ($call instanceof FuncCallContext) {
-                $args = $call->expList();
-                $callee = $this->invokeFuncCall($callee->invocable, $args);
-                continue;
+        if ($callee instanceof FunctionValue) {
+            foreach ($context->call() as $call) {
+                if ($call instanceof FuncCallContext) {
+                    $args = $call->expList();
+                    $callee = $this->invokeFuncCall($callee->invocable, $args);
+                    continue;
+                }
             }
         }
+        // else if ($callee instanceof ArrayValue) {}
+
     }
 
-    public function invokeFuncCall(Invocable $invocable, ?FuncCallContext $context): ValueWrapper
+    public function invokeFuncCall(Invocable $invocable, ?ExpListContext $context): ValueWrapper
     {
         $arguments = [];
 
         if ($context !== null)
         {
-            foreach ($context->expList() as $expr) {
+            foreach ($context->expr() as $expr) {
                 array_push($arguments, $this->visit($expr));
             }
         }

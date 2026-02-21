@@ -13,7 +13,9 @@ class DeclarationVisitor extends GolampiBaseVisitor
 
     public function __construct(
         $currentEnvironment = new Environment(null)
-    ) {}
+    ) {
+        $this->currentEnvironment = $currentEnvironment;
+    }
 
     public function defaultValue(string $type): ValueWrapper
     {
@@ -39,9 +41,11 @@ class DeclarationVisitor extends GolampiBaseVisitor
         };
     }
 
-    public function visitStart(StartContext $ctx): mixed
+    public function visitStart(StartContext $ctx)
     {
-        return parent::visitChildren($ctx);
+        foreach ($ctx->decl() as $decl) {
+            $this->visit($decl);
+        }
     }
 
     public function visitVarDcl(VarDclContext $ctx): mixed
@@ -111,7 +115,7 @@ class DeclarationVisitor extends GolampiBaseVisitor
         return null;
     }
 
-    public function visitFuncDecl(FuncDclContext $ctx): mixed
+    public function visitFuncDcl(FuncDclContext $ctx): mixed
     {
         $name = $ctx->ID()->getText();
         $token = $ctx->ID()->getSymbol();

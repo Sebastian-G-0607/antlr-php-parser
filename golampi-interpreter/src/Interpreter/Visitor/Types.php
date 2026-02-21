@@ -29,7 +29,9 @@ readonly class RuneValue extends ValueWrapper {
     }
 }
 
-readonly class VoidValue extends ValueWrapper {}
+readonly class VoidValue extends ValueWrapper {
+    public function __construct() {}
+}
 
 readonly class FunctionValue extends ValueWrapper {
     public function __construct(public Invocable $invocable, public string $name) {}
