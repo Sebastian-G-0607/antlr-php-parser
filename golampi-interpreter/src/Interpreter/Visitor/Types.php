@@ -29,6 +29,10 @@ readonly class RuneValue extends ValueWrapper {
     }
 }
 
+readonly class NilValue extends ValueWrapper {
+    public function __construct() {}
+}
+
 readonly class VoidValue extends ValueWrapper {
     public function __construct() {}
 }

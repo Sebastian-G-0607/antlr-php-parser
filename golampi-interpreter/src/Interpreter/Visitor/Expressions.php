@@ -20,8 +20,6 @@ use Context\FuncCallContext;
 
 trait ExpresionesHandler
 {
-    // ── Literales ──────────────────────────────────────────────
-
     public function visitInt(IntContext $context): ValueWrapper
     {
           return new IntValue((int) $context->INT()->getText());
@@ -50,8 +48,6 @@ trait ExpresionesHandler
         );
         return new StringValue($inner);
     }
-
-    // ── Identificador ──────────────────────────────────────────
 
     public function visitId(IdContext $context): ValueWrapper
     {
@@ -172,22 +168,37 @@ trait ExpresionesHandler
             $left instanceof StringValue && $right instanceof StringValue && $op === '+'
                 => new StringValue($left->value . $right->value),
 
-            // int + string | string + int → string  (conversión implícita)
-            $left instanceof IntValue && $right instanceof StringValue && $op === '+'
-                => new StringValue((string) $left->value . $right->value),
-            $left instanceof StringValue && $right instanceof IntValue && $op === '+'
-                => new StringValue($left->value . (string) $right->value),
+            // int ± rune → int
+            $left instanceof IntValue && $right instanceof RuneValue && $op === '+'
+                => new IntValue($left->value + ord($right->value)),
+            $left instanceof IntValue && $right instanceof RuneValue && $op === '-'
+                => new IntValue($left->value - ord($right->value)),
 
-            // float + string | string + float → string
-            $left instanceof FloatValue && $right instanceof StringValue && $op === '+'
-                => new StringValue((string) $left->value . $right->value),
-            $left instanceof StringValue && $right instanceof FloatValue && $op === '+'
-                => new StringValue($left->value . (string) $right->value),
+            // rune ± int → int
+            $left instanceof RuneValue && $right instanceof IntValue && $op === '+'
+                => new IntValue(ord($left->value) + $right->value),
+            $left instanceof RuneValue && $right instanceof IntValue && $op === '-'
+                => new IntValue(ord($left->value) - $right->value),
 
-            default => throw new SemanticError(
-                "Invalid operation: " . get_class($left) . " $op " . get_class($right),
-                $context->getStart()
-            ),
+            // float ± rune → float
+            $left instanceof FloatValue && $right instanceof RuneValue && $op === '+'
+                => new FloatValue($left->value + ord($right->value)),
+            $left instanceof FloatValue && $right instanceof RuneValue && $op === '-'
+                => new FloatValue($left->value - ord($right->value)),
+            
+            // rune ± float → float
+            $left instanceof RuneValue && $right instanceof FloatValue && $op === '+'
+                => new FloatValue(ord($left->value) + $right->value),
+            $left instanceof RuneValue && $right instanceof FloatValue && $op === '-'
+                => new FloatValue(ord($left->value) - $right->value),
+
+            // rune ± rune → int
+            $left instanceof RuneValue && $right instanceof RuneValue && $op === '+'
+                => new IntValue(ord($left->value) + ord($right->value)),
+            $left instanceof RuneValue && $right instanceof RuneValue && $op === '-'
+                => new IntValue(ord($left->value) - ord($right->value)),
+
+            default => new NilValue(),
         };
     }
 
@@ -233,10 +244,47 @@ trait ExpresionesHandler
             $left instanceof FloatValue && $right instanceof IntValue && $op === '/'
                 => new FloatValue($left->value / $right->value),
 
-            default => throw new SemanticError(
-                "Invalid operation: " . get_class($left) . " $op " . get_class($right),
-                $context->getStart()
-            ),
+            // int op rune → int
+            $left instanceof IntValue && $right instanceof RuneValue && $op === '*'
+                => new IntValue($left->value * ord($right->value)),
+            $left instanceof IntValue && $right instanceof RuneValue && $op === '/'
+                => new IntValue(intdiv($left->value, ord($right->value))),
+            $left instanceof IntValue && $right instanceof RuneValue && $op === '%'
+                => new IntValue($left->value % ord($right->value)),
+            
+            // float op rune → float
+            $left instanceof FloatValue && $right instanceof RuneValue && $op === '*'
+                => new FloatValue($left->value * ord($right->value)),
+            $left instanceof FloatValue && $right instanceof RuneValue && $op === '/'
+                => new FloatValue($left->value / ord($right->value)),
+            
+            // rune op int → int
+            $left instanceof RuneValue && $right instanceof IntValue && $op === '*'
+                => new IntValue(ord($left->value) * $right->value),
+            $left instanceof RuneValue && $right instanceof IntValue && $op === '/'
+                => new IntValue(intdiv(ord($left->value), $right->value)),
+            $left instanceof RuneValue && $right instanceof IntValue && $op === '%'
+                => new IntValue(ord($left->value) % $right->value),
+
+            // rune op float → float
+            $left instanceof RuneValue && $right instanceof FloatValue && $op === '*'
+                => new FloatValue(ord($left->value) * $right->value),
+            $left instanceof RuneValue && $right instanceof FloatValue && $op === '/'
+                => new FloatValue(ord($left->value) / $right->value),
+
+            // rune op rune → int
+            $left instanceof RuneValue && $right instanceof RuneValue && $op === '*'
+                => new IntValue(ord($left->value) * ord($right->value)),
+            $left instanceof RuneValue && $right instanceof RuneValue && $op === '/'
+                => new IntValue(intdiv(ord($left->value), ord($right->value)) * $right->value),
+            $left instanceof RuneValue && $right instanceof RuneValue && $op === '%'
+                => new IntValue((ord($left->value) % ord($right->value))),
+
+            // string * int → string (repetición)
+            $left instanceof StringValue && $right instanceof IntValue && $op === '*'
+                => new StringValue(str_repeat($left->value, $right->value)),
+
+            default => new NilValue(),
         };
     }
 
@@ -269,6 +317,26 @@ trait ExpresionesHandler
             $left instanceof StringValue && $right instanceof StringValue
                 => new BoolValue($this->compareValues($left->value, $right->value, $op)),
 
+            // int op rune
+            $left instanceof IntValue && $right instanceof RuneValue
+                => new BoolValue($this->compareValues($left->value, ord($right->value), $op)),
+            
+            // float op rune
+            $left instanceof FloatValue && $right instanceof RuneValue
+                => new BoolValue($this->compareValues($left->value, ord($right->value), $op)),
+            
+            // rune op int
+            $left instanceof RuneValue && $right instanceof IntValue
+                => new BoolValue($this->compareValues(ord($left->value), $right->value, $op)),
+
+            // rune op float
+            $left instanceof RuneValue && $right instanceof FloatValue
+                => new BoolValue($this->compareValues(ord($left->value), $right->value, $op)),
+            
+            // rune op rune
+            $left instanceof RuneValue && $right instanceof RuneValue
+                => new BoolValue($this->compareValues(ord($left->value), ord($right->value), $op)),
+
             default => throw new SemanticError(
                 "Invalid comparison: " . get_class($left) . " $op " . get_class($right),
                 $context->getStart()
@@ -285,24 +353,51 @@ trait ExpresionesHandler
         $op    = $context->op->getText();
 
         $result = match (true) {
+            // int == int
             $left instanceof IntValue && $right instanceof IntValue
                 => $left->value === $right->value,
+
+            // int == float -> bool
+            $left instanceof IntValue && $right instanceof FloatValue
+                => $left->value == $right->value,
+
+            // int == rune -> bool
+            $left instanceof IntValue && $right instanceof RuneValue
+                => $left->value == ord($right->value),
+
+            // float == float
             $left instanceof FloatValue && $right instanceof FloatValue
                 => $left->value === $right->value,
-            $left instanceof IntValue && $right instanceof FloatValue
-                => (float) $left->value === $right->value,
+
+            // float == int -> bool
             $left instanceof FloatValue && $right instanceof IntValue
-                => $left->value === (float) $right->value,
-            $left instanceof StringValue && $right instanceof StringValue
-                => $left->value === $right->value,
+                => $left->value == $right->value,
+
+            // float == rune -> bool
+            $left instanceof FloatValue && $right instanceof RuneValue
+                => $left->value == ord($right->value),
+
+            // bool == bool
             $left instanceof BoolValue && $right instanceof BoolValue
                 => $left->value === $right->value,
+            
+            // rune == int
+            $left instanceof BoolValue && $right instanceof BoolValue
+                => $left->value === $right->value,
+
+            // rune == float
+            $left instanceof RuneValue && $right instanceof FloatValue
+                => ord($left->value) == $right->value,
+            
+            // rune == rune
             $left instanceof RuneValue && $right instanceof RuneValue
                 => $left->value === $right->value,
-            default => throw new SemanticError(
-                "Invalid comparison: " . get_class($left) . " $op " . get_class($right),
-                $context->getStart()
-            ),
+            
+            // string == string
+            $left instanceof StringValue && $right instanceof StringValue
+                => $left->value === $right->value,
+
+            default => new NilValue(),
         };
 
         return new BoolValue($op === '==' ? $result : !$result);
@@ -354,8 +449,6 @@ trait ExpresionesHandler
         return new BoolValue($left->value || $right->value);
     }
 
-    // ── Asignación (=, +=, -=, *=, /=) ────────────────────────
-
     public function visitAssign(AssignContext $context): ValueWrapper
     {
         $leftExpr = $context->expr(0);
@@ -368,21 +461,25 @@ trait ExpresionesHandler
         }
 
         $name  = $leftExpr->ID()->getText();
-        $token = $leftExpr->getStart();
+        $token = $context->expr(1)->getStart();
+
+
+        // comprobar que sean del mismo tipo el valor nuevo con el valor actual
+        $currentValue = $this->currentEnvironment->getVariable($name, $token);
+        if (get_class($currentValue) !== get_class($right)) {
+            throw new SemanticError("Type mismatch in assignment: cannot assign " . get_class($right) . " to " . get_class($currentValue), $token);
+        }
 
         if ($op === '=') {
             return $this->currentEnvironment->assignVariable($name, $right, $token);
         }
 
-        // Asignación compuesta: obtener valor actual, operar y reasignar
         $current    = $this->currentEnvironment->getVariable($name, $token);
-        $compoundOp = substr($op, 0, 1); // '+=' → '+', '-=' → '-', etc.
+        $compoundOp = substr($op, 0, 1);
         $newValue   = $this->computeArithmetic($current, $right, $compoundOp, $context->getStart());
 
         return $this->currentEnvironment->assignVariable($name, $newValue, $token);
     }
-
-    // ── Helpers privados ───────────────────────────────────────
 
     private function compareValues(mixed $left, mixed $right, string $op): bool
     {
@@ -395,10 +492,6 @@ trait ExpresionesHandler
         };
     }
 
-    /**
-     * Calcula una operación aritmética entre dos ValueWrapper.
-     * Usado por asignaciones compuestas (+=, -=, *=, /=).
-     */
     private function computeArithmetic(
         ValueWrapper $left,
         ValueWrapper $right,

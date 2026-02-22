@@ -7,7 +7,7 @@ start   : decl+ EOF
 decl            : 'var' ID (',' ID)* type ('=' expr (',' expr)*)?               # VarDcl
                 | 'const' ID type '=' expr                                      # ConstDcl
                 | 'func' ID '(' paramList? ')' returnTypeList? '{' inst* '}'    # FuncDcl
-                | ID (',' ID)* '=' expr (',' expr)*                             # ShortVarDcl
+                | ID (',' ID)* ':=' expr (',' expr)*                            # ShortVarDcl
                 ;
 
 inst            : decl 

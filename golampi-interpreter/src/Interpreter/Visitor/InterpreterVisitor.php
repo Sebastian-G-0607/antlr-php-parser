@@ -1,10 +1,9 @@
 <?php
 
-use Context\CalleeContext;
 use Context\ArrayAccessContext;
-use Context\ExpListContext;
-use Context\FuncCallContext;
 use Context\VarDclContext;
+use Context\ShortVarDclContext;
+use Context\BlockStmtContext;
 
 class InterpreterVisitor extends GolampiBaseVisitor
 {
@@ -69,6 +68,19 @@ class InterpreterVisitor extends GolampiBaseVisitor
 
     }
 
+    public function visitBlockStmt(BlockStmtContext $context)
+    {
+        $newEnvironment = new Environment($this->currentEnvironment);
+        $previousEnvironment = $this->currentEnvironment;
+        $this->currentEnvironment = $newEnvironment;
+
+        foreach ($context->inst() as $inst) {
+            $this->visit($inst);
+        }
+
+        $this->currentEnvironment = $previousEnvironment;
+    }
+
     public function visitVarDcl(VarDclContext $ctx): mixed
     {
         if (count($ctx->ID()) === 1){
@@ -87,7 +99,7 @@ class InterpreterVisitor extends GolampiBaseVisitor
                 if (!($value instanceof $languageType)) {
                     throw new SemanticError("Type mismatch: expected $type", $token);
                 }
-            } else {    // si no viene una expresión, se asigna el valor por defecto según el tipo declarado
+            } else {
                 $type = $ctx->type()->getText();
                 $value = $this->defaultValue($type);
             }
@@ -101,32 +113,29 @@ class InterpreterVisitor extends GolampiBaseVisitor
             return null;
         }
 
-        if (count($ctx->ID()) !== count($ctx->expr())) {
-            throw new SemanticError("Number of variables and expressions do not match", $ctx->ID()[0]->getSymbol());
+        $ids   = $ctx->ID();
+        $exprs = $ctx->expr();
+        $type  = $ctx->type()->getText();
+        $languageType = $this->getType($type);
+
+        if (count($exprs) > 0 && count($ids) !== count($exprs)) {
+            throw new SemanticError("Number of variables and expressions do not match", $ids[0]->getSymbol());
         }
 
-        $type = $ctx->type()->getText();
-        
-        foreach ($ctx->ID() as $id) {
-            $name = $id->getText();
-            $token = $id->getSymbol();
-    
-            if ($ctx->expr() !== null) {
-                // se obtiene el tipo declarado
-                $languageType = $this->getType($type);
+        for ($i = 0; $i < count($ids); $i++) {
+            $name  = $ids[$i]->getText();
+            $token = $ids[$i]->getSymbol();
 
-                // se obtiene el valor de la expresión
-                $value = $this->visit($ctx->expr());
+            if (count($exprs) > 0) {
+                $value = $this->visit($exprs[$i]);
 
-                // se verifica que el tipo del valor coincida con el tipo declarado
                 if (!($value instanceof $languageType)) {
                     throw new SemanticError("Type mismatch: expected $type", $token);
                 }
-            } else {    // si no viene una expresión, se asigna el valor por defecto según el tipo declarado
-                $type = $ctx->type()->getText();
+            } else {
                 $value = $this->defaultValue($type);
             }
-    
+
             try {
                 $this->currentEnvironment->declareVariable($name, $value, $token);
             } catch (SemanticError $e) {
@@ -134,5 +143,50 @@ class InterpreterVisitor extends GolampiBaseVisitor
             }
         }
         return null;
+    }
+
+    public function visitShortVarDcl(ShortVarDclContext $ctx) {
+        if (count($ctx->ID()) === 1){
+            $name = $ctx->ID(0)->getText();
+            $token = $ctx->ID(0)->getSymbol();
+    
+            if ($ctx->expr() !== null) {
+                $value = $this->visit($ctx->expr(0));
+                $this->currentEnvironment->declareVariable($name, $value, $token);               
+            } else {
+                throw new SemanticError("Short variable declaration requires an initializer", $token);
+            }
+    
+            try {
+                $this->currentEnvironment->declareVariable($name, $value, $token);
+            } catch (SemanticError $e) {
+                throw $e;
+            }
+    
+            return null;
+        }
+        else {
+            $ids  = $ctx->ID();
+            $exprs = $ctx->expr();
+
+            if (count($ids) !== count($exprs)) {
+                throw new SemanticError(
+                    "Number of variables and expressions do not match",
+                    $ids[0]->getSymbol()
+                );
+            }
+
+            for ($i = 0; $i < count($ids); $i++) {
+                $name  = $ids[$i]->getText();
+                $token = $ids[$i]->getSymbol();
+                $value = $this->visit($exprs[$i]);
+
+                try {
+                    $this->currentEnvironment->declareVariable($name, $value, $token);
+                } catch (SemanticError $e) {
+                    throw $e;
+                }
+            }
+        }
     }
 }

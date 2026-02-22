@@ -38,9 +38,13 @@ class FmtPrint implements Invocable
                 throw new \Exception("fmtPrintln: cannot print a void value");
             } elseif ($arg instanceof FunctionValue) {
                 throw new \Exception("fmtPrintln: cannot print a function value '{$arg->name}'");
-            } else {
+            } else if ($arg instanceof NilValue) {
+                $output .= "nil";
+            } 
+            else {
                 throw new \Exception("fmtPrintln: unsupported value type " . get_class($arg));
             }
+            $output .= " ";
         }
 
         $output .= "\n";
