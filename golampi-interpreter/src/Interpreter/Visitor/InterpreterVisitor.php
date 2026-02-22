@@ -4,7 +4,7 @@ use Context\CalleeContext;
 use Context\ArrayAccessContext;
 use Context\ExpListContext;
 use Context\FuncCallContext;
-
+use Context\VarDclContext;
 
 class InterpreterVisitor extends GolampiBaseVisitor
 {
@@ -20,6 +20,30 @@ class InterpreterVisitor extends GolampiBaseVisitor
         Embeded::Generate($this->currentEnvironment);
     }
 
+    public function defaultValue(string $type): ValueWrapper
+    {
+        return match ($type) {
+            "int" => new IntValue(0),
+            "float" => new FloatValue(0.0),
+            "string" => new StringValue(""),
+            "bool" => new BoolValue(false),
+            "rune" => new RuneValue("\0"),
+            default => throw new \InvalidArgumentException("Unknown type: $type"),
+        };
+    }
+
+    public function getType(string $type): string
+    {
+        return match ($type) {
+            "int" => IntValue::class,
+            "float" => FloatValue::class,
+            "string" => StringValue::class,
+            "bool" => BoolValue::class,
+            "rune" => RuneValue::class,
+            default => throw new \InvalidArgumentException("Unknown type: $type"),
+        };
+    }
+
     // ejecutar main
     public function executeMain(): void
     {
@@ -30,64 +54,85 @@ class InterpreterVisitor extends GolampiBaseVisitor
         $mainCtx = $this->functions['main'];
 
         try {
-            $this->visit($mainCtx->stmt());
+            foreach ($mainCtx->inst() as $inst) {
+                $this->visit($inst);
+            }
         } catch (Exception $e) {
             $this->output = $e->getMessage();
         }
     }
 
-    public function visitCallee(CalleeContext $context): void
-    {
-        $callee = $this->visit($context->expr());
 
-        if ($callee instanceof FunctionValue) {
-            foreach ($context->call() as $call) {
-                if ($call instanceof FuncCallContext) {
-                    $args = $call->expList();
-                    $callee = $this->invokeFuncCall($callee->invocable, $args);
-                    continue;
-                }
-            }
-        }
-        // else if ($callee instanceof ArrayValue) {}
-
-    }
-
-    public function invokeFuncCall(Invocable $invocable, ?ExpListContext $context): ValueWrapper
-    {
-        $arguments = [];
-
-        if ($context !== null)
-        {
-            foreach ($context->expr() as $expr) {
-                array_push($arguments, $this->visit($expr));
-            }
-        }
-        
-        if ($invocable->arity() !== -1){    // si la función no es variádica, validar número de argumentos
-            if ($context !== null && count($arguments) !== $invocable->arity()) {
-                throw new Exception("Error: Expected " . $invocable->arity() . " arguments, got " . count($arguments));
-            }
-        }
-        // TODO: validar tipos de argumentos
-            
-        return $invocable->invoke($arguments, $this);
-    }
-
-    public function visitFuncCall(FuncCallContext $context)
-    {
-        if ($context->expList() !== null) {
-            $arguments = [];
-            foreach ($context->expList()->expr() as $expr) {
-                array_push($arguments, $this->visit($expr));
-            }
-            return $arguments;
-        }
-        return [];
-    }
 
     public function visitArrayAccess(ArrayAccessContext $context)
     {
 
+    }
+
+    public function visitVarDcl(VarDclContext $ctx): mixed
+    {
+        if (count($ctx->ID()) === 1){
+            $name = $ctx->ID(0)->getText();
+            $token = $ctx->ID(0)->getSymbol();
+    
+            if ($ctx->expr() !== null) {
+                // se obtiene el tipo declarado
+                $type = $ctx->type()->getText();
+                $languageType = $this->getType($type);
+
+                // se obtiene el valor de la expresión
+                $value = $this->visit($ctx->expr(0));
+
+                // se verifica que el tipo del valor coincida con el tipo declarado
+                if (!($value instanceof $languageType)) {
+                    throw new SemanticError("Type mismatch: expected $type", $token);
+                }
+            } else {    // si no viene una expresión, se asigna el valor por defecto según el tipo declarado
+                $type = $ctx->type()->getText();
+                $value = $this->defaultValue($type);
+            }
+    
+            try {
+                $this->currentEnvironment->declareVariable($name, $value, $token);
+            } catch (SemanticError $e) {
+                throw $e;
+            }
+    
+            return null;
+        }
+
+        if (count($ctx->ID()) !== count($ctx->expr())) {
+            throw new SemanticError("Number of variables and expressions do not match", $ctx->ID()[0]->getSymbol());
+        }
+
+        $type = $ctx->type()->getText();
+        
+        foreach ($ctx->ID() as $id) {
+            $name = $id->getText();
+            $token = $id->getSymbol();
+    
+            if ($ctx->expr() !== null) {
+                // se obtiene el tipo declarado
+                $languageType = $this->getType($type);
+
+                // se obtiene el valor de la expresión
+                $value = $this->visit($ctx->expr());
+
+                // se verifica que el tipo del valor coincida con el tipo declarado
+                if (!($value instanceof $languageType)) {
+                    throw new SemanticError("Type mismatch: expected $type", $token);
+                }
+            } else {    // si no viene una expresión, se asigna el valor por defecto según el tipo declarado
+                $type = $ctx->type()->getText();
+                $value = $this->defaultValue($type);
+            }
+    
+            try {
+                $this->currentEnvironment->declareVariable($name, $value, $token);
+            } catch (SemanticError $e) {
+                throw $e;
+            }
+        }
+        return null;
     }
 }

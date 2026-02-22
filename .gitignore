@@ -74,3 +74,6 @@ yarn.lock
 /client/dist
 
 # End of .gitignore
+
+# antlr
+tree/

@@ -14,6 +14,9 @@ use Context\FloatContext;
 use Context\BoolContext;
 use Context\StringContext;
 use Context\IdContext;
+use Context\CalleeContext;
+use Context\ExpListContext;
+use Context\FuncCallContext;
 
 trait ExpresionesHandler
 {
@@ -21,7 +24,7 @@ trait ExpresionesHandler
 
     public function visitInt(IntContext $context): ValueWrapper
     {
-        return new IntValue((int) $context->INT()->getText());
+          return new IntValue((int) $context->INT()->getText());
     }
 
     public function visitFloat(FloatContext $context): ValueWrapper
@@ -54,6 +57,59 @@ trait ExpresionesHandler
     {
         $name = $context->ID()->getText();
         return $this->currentEnvironment->getVariable($name, $context->getStart());
+    }
+
+    public function visitCallee(CalleeContext $context): ValueWrapper
+    {
+        $callee = $this->visit($context->expr());
+
+        foreach ($context->call() as $call) {
+            if ($call instanceof FuncCallContext) {
+                if (!($callee instanceof FunctionValue)) {
+                    throw new SemanticError(
+                        "Cannot call a non-function value: " . get_class($callee),
+                        $context->getStart()
+                    );
+                }
+                $callee = $this->invokeFuncCall($callee->invocable, $call->expList());
+            }
+            // else if ($call instanceof ArrayAccessContext) {}
+        }
+
+        return $callee;
+    }
+
+    public function invokeFuncCall(Invocable $invocable, ?ExpListContext $context): ValueWrapper
+    {
+        $arguments = [];
+
+        if ($context !== null)
+        {
+            foreach ($context->expr() as $expr) {
+                array_push($arguments, $this->visit($expr));
+            }
+        }
+        
+        if ($invocable->arity() !== -1){    // si la función no es variádica, validar número de argumentos
+            if ($context !== null && count($arguments) !== $invocable->arity()) {
+                throw new Exception("Error: Expected " . $invocable->arity() . " arguments, got " . count($arguments));
+            }
+        }
+        // TODO: validar tipos de argumentos
+            
+        return $invocable->invoke($arguments, $this);
+    }
+
+    public function visitFuncCall(FuncCallContext $context)
+    {
+        if ($context->expList() !== null) {
+            $arguments = [];
+            foreach ($context->expList()->expr() as $expr) {
+                array_push($arguments, $this->visit($expr));
+            }
+            return $arguments;
+        }
+        return [];
     }
 
     // ── Paréntesis ─────────────────────────────────────────────

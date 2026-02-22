@@ -3,10 +3,15 @@ grammar Golampi;
 start   : decl+ EOF
         ;
 
+
 decl            : 'var' ID (',' ID)* type ('=' expr (',' expr)*)?               # VarDcl
                 | 'const' ID type '=' expr                                      # ConstDcl
-                | 'func' ID '(' paramList? ')' returnTypeList? '{' stmt '}'     # FuncDcl
-                | ID (',' ID)* ('=' expr (',' expr)*)?                          # ShortVarDcl
+                | 'func' ID '(' paramList? ')' returnTypeList? '{' inst* '}'    # FuncDcl
+                | ID (',' ID)* '=' expr (',' expr)*                             # ShortVarDcl
+                ;
+
+inst            : decl 
+                | stmt
                 ;
 
 paramList       : param (',' param)*
@@ -28,9 +33,6 @@ stmt            : expr                                                  # ExprSt
                 | 'break'    						# BreakStmt
                 | 'return' expList?    		                        # ReturnStmt
                 ;
-
-inst    : decl | stmt
-        ;
 
 forInit : decl | expr
         ;

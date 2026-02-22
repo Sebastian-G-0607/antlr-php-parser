@@ -61,6 +61,15 @@ interface GolampiVisitor extends ParseTreeVisitor
 	public function visitShortVarDcl(Context\ShortVarDclContext $context);
 
 	/**
+	 * Visit a parse tree produced by {@see GolampiParser::inst()}.
+	 *
+	 * @param Context\InstContext $context The parse tree.
+	 *
+	 * @return mixed The visitor result.
+	 */
+	public function visitInst(Context\InstContext $context);
+
+	/**
 	 * Visit a parse tree produced by {@see GolampiParser::paramList()}.
 	 *
 	 * @param Context\ParamListContext $context The parse tree.
@@ -177,15 +186,6 @@ interface GolampiVisitor extends ParseTreeVisitor
 	 * @return mixed The visitor result.
 	 */
 	public function visitReturnStmt(Context\ReturnStmtContext $context);
-
-	/**
-	 * Visit a parse tree produced by {@see GolampiParser::inst()}.
-	 *
-	 * @param Context\InstContext $context The parse tree.
-	 *
-	 * @return mixed The visitor result.
-	 */
-	public function visitInst(Context\InstContext $context);
 
 	/**
 	 * Visit a parse tree produced by {@see GolampiParser::forInit()}.

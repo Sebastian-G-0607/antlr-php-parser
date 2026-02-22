@@ -186,8 +186,8 @@ function App() {
           <button className="btn clear-btn" onClick={handleClear}>Clear terminal</button>
         </div>
         <div className="toolbar-title">
-          <span className="app-title">ExtreamFS</span>
-          <span className="app-subtitle">EXT2 File System</span>
+          <span className="app-title">Golampi</span>
+          <span className="app-subtitle">Golampi Language Compiler</span>
         </div>
       </div>
       

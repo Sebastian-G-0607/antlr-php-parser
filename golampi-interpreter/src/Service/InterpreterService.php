@@ -36,6 +36,7 @@ class InterpreterService
 
             // Generar el AST (Árbol de Sintaxis Abstracta)
             $tree = $parser->start();
+            $out = $tree->toStringTree();
 
             // VALIDACIÓN: Detenerse si hay errores léxicos o sintácticos
             // if ($lexicalListener->hasErrors() || $syntaxListener->hasErrors()) {

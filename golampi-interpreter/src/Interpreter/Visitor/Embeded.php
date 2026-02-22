@@ -24,17 +24,22 @@ class FmtPrint implements Invocable
         $output = "";
 
         foreach ($args as $arg) {
-            $val = $arg->value;
-            if (is_bool($val)) {
-            $output .= $val ? 'true' : 'false';
-            } elseif (is_null($val)) {
-            $output .= 'null';
-            } elseif (is_array($val)) {
-            $output .= json_encode($val);
-            } elseif (is_object($val)) {
-            $output .= method_exists($val, '__toString') ? (string)$val : json_encode($val);
+            if ($arg instanceof IntValue) {
+                $output .= (string)$arg->value;
+            } elseif ($arg instanceof FloatValue) {
+                $output .= (string)$arg->value;
+            } elseif ($arg instanceof StringValue) {
+                $output .= $arg->value;
+            } elseif ($arg instanceof BoolValue) {
+                $output .= $arg->value ? 'true' : 'false';
+            } elseif ($arg instanceof RuneValue) {
+                $output .= $arg->value;
+            } elseif ($arg instanceof VoidValue) {
+                throw new \Exception("fmtPrintln: cannot print a void value");
+            } elseif ($arg instanceof FunctionValue) {
+                throw new \Exception("fmtPrintln: cannot print a function value '{$arg->name}'");
             } else {
-            $output .= (string)$val;
+                throw new \Exception("fmtPrintln: unsupported value type " . get_class($arg));
             }
         }
 
