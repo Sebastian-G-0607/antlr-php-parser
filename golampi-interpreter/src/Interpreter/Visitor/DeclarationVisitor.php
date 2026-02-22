@@ -7,14 +7,14 @@ use Context\VarDclContext;
 
 class DeclarationVisitor extends GolampiBaseVisitor
 {
-    // funciones globales
+    use ExpresionesHandler;
     public array $functions = [];
     public Environment $currentEnvironment;
 
     public function __construct(
-        $currentEnvironment = new Environment(null)
+        public ErrorsTable $errorRepo
     ) {
-        $this->currentEnvironment = $currentEnvironment;
+        $this->currentEnvironment = new Environment();
     }
 
     public function defaultValue(string $type): ValueWrapper
@@ -51,22 +51,26 @@ class DeclarationVisitor extends GolampiBaseVisitor
     public function visitVarDcl(VarDclContext $ctx): mixed
     {
         if (count($ctx->ID()) === 1){
-            $name = $ctx->ID()->getText();
-            $token = $ctx->ID()->getSymbol();
+            $name = $ctx->ID(0)->getText();
+            $token = $ctx->ID(0)->getSymbol();
     
-            if ($ctx->expr() !== null) {
+            if ($ctx->expr() !== null && count($ctx->expr()) > 0) {
                 // se obtiene el tipo declarado
                 $type = $ctx->type()->getText();
                 $languageType = $this->getType($type);
 
                 // se obtiene el valor de la expresión
-                $value = $this->visit($ctx->expr());
+                $value = $this->visit($ctx->expr(0));
 
                 // se verifica que el tipo del valor coincida con el tipo declarado
                 if (!($value instanceof $languageType)) {
-                    throw new SemanticError("Type mismatch: expected $type", $token);
+                    $this->errorRepo->addSemantic(
+                        "Type mismatch: expected $type",
+                        $token->getLine(), $token->getCharPositionInLine() + 1
+                    );
+                    return null;
                 }
-            } else {    // si no viene una expresión, se asigna el valor por defecto según el tipo declarado
+            } else {
                 $type = $ctx->type()->getText();
                 $value = $this->defaultValue($type);
             }
@@ -74,42 +78,53 @@ class DeclarationVisitor extends GolampiBaseVisitor
             try {
                 $this->currentEnvironment->declareVariable($name, $value, $token);
             } catch (SemanticError $e) {
-                throw $e;
+                $this->errorRepo->addSemantic(
+                    "Variable '$name' already declared",
+                    $token->getLine(), $token->getCharPositionInLine() + 1
+                );
             }
     
             return null;
         }
 
-        if (count($ctx->ID()) !== count($ctx->expr())) {
-            throw new SemanticError("Number of variables and expressions do not match", $ctx->ID()[0]->getSymbol());
+        $ids   = $ctx->ID();
+        $exprs = $ctx->expr();
+        $type  = $ctx->type()->getText();
+        $languageType = $this->getType($type);
+
+        if (count($exprs) > 0 && count($ids) !== count($exprs)) {
+            $this->errorRepo->addSemantic(
+                "Number of variables and expressions do not match",
+                $ids[0]->getSymbol()->getLine(), $ids[0]->getSymbol()->getCharPositionInLine() + 1
+            );
+            return null;
         }
 
-        $type = $ctx->type()->getText();
-        
-        foreach ($ctx->ID() as $id) {
-            $name = $id->getText();
-            $token = $id->getSymbol();
-    
-            if ($ctx->expr() !== null) {
-                // se obtiene el tipo declarado
-                $languageType = $this->getType($type);
+        for ($i = 0; $i < count($ids); $i++) {
+            $name  = $ids[$i]->getText();
+            $token = $ids[$i]->getSymbol();
 
-                // se obtiene el valor de la expresión
-                $value = $this->visit($ctx->expr());
+            if (count($exprs) > 0) {
+                $value = $this->visit($exprs[$i]);
 
-                // se verifica que el tipo del valor coincida con el tipo declarado
                 if (!($value instanceof $languageType)) {
-                    throw new SemanticError("Type mismatch: expected $type", $token);
+                    $this->errorRepo->addSemantic(
+                        "Type mismatch: expected $type",
+                        $token->getLine(), $token->getCharPositionInLine() + 1
+                    );
+                    continue;
                 }
-            } else {    // si no viene una expresión, se asigna el valor por defecto según el tipo declarado
-                $type = $ctx->type()->getText();
+            } else {
                 $value = $this->defaultValue($type);
             }
-    
+
             try {
                 $this->currentEnvironment->declareVariable($name, $value, $token);
             } catch (SemanticError $e) {
-                throw $e;
+                $this->errorRepo->addSemantic(
+                    "Variable '$name' already declared",
+                    $token->getLine(), $token->getCharPositionInLine() + 1
+                );
             }
         }
         return null;
@@ -121,11 +136,19 @@ class DeclarationVisitor extends GolampiBaseVisitor
         $token = $ctx->ID()->getSymbol();
 
         if (isset($this->functions[$name])) {
-            throw new SemanticError("Function '$name' already declared", $token);
+            $this->errorRepo->addSemantic(
+                "Function '$name' already declared",
+                $token->getLine(), $token->getCharPositionInLine() + 1
+            );
+            return null;
         }
 
         if (array_key_exists($name, $this->currentEnvironment->variables)) {
-           throw new SemanticError("Name '$name' is already used by a variable", $token);
+            $this->errorRepo->addSemantic(
+                "Name '$name' is already used by a variable",
+                $token->getLine(), $token->getCharPositionInLine() + 1
+            );
+            return null;
         }
 
         $this->functions[$name] = $ctx;

@@ -3,72 +3,73 @@
 use Antlr\Antlr4\Runtime\CommonTokenStream;
 use Antlr\Antlr4\Runtime\Error\Listeners\DiagnosticErrorListener;
 use Antlr\Antlr4\Runtime\InputStream;
+use ErrorsTable;
 
 class InterpreterService
 {
-    /**
-     * @param string $code Código fuente a interpretar
-     * @return array Resultado de la interpretación
-     * @throws Exception
-     */
     public function interpret(string $code): array
     {
         $consoleOutput = "";
+        $errorRepo = new ErrorsTable();
+
         try {
-            // --- 1. Análisis Léxico ---
+            // Análisis Léxico
             $input = InputStream::fromString($code);
             $lexer = new GolampiLexer($input);
             
-            // Limpiar y asignar Listener Léxico
             $lexer->removeErrorListeners();
-            $lexicalListener = new LexicalErrorListener();
-            $lexer->addErrorListener($lexicalListener);
-
+            $lexer->addErrorListener(new LexicalErrorListener($errorRepo));
             $tokens = new CommonTokenStream($lexer);
 
             // --- 2. Análisis Sintáctico ---
             $parser = new GolampiParser($tokens);
-            
-            // Limpiar y asignar Listener Sintáctico
             $parser->removeErrorListeners();
-            $syntaxListener = new SyntaxErrorListener();
-            $parser->addErrorListener($syntaxListener);
+            $parser->addErrorListener(new SyntaxErrorListener($errorRepo));
 
-            // Generar el AST (Árbol de Sintaxis Abstracta)
+            // Generar el AST. ANTLR se recuperará de errores sintácticos automáticamente.
             $tree = $parser->start();
-            $out = $tree->toStringTree();
 
-            // VALIDACIÓN: Detenerse si hay errores léxicos o sintácticos
-            // if ($lexicalListener->hasErrors() || $syntaxListener->hasErrors()) {
-            //     throw new \Exception("Se encontraron errores de sintaxis. Compilación detenida.");
-            // }
+            // Si el árbol tiene muchos errores de sintaxis, no tiene
+            // sentido hacer análisis semántico.
+            if ($errorRepo->hasErrors()) {
+                return [
+                    'output' => '',
+                    'errors' => $errorRepo->toArray(),
+                    'environment' => []
+                ];
+            }
 
-            // --- 3. Primera Pasada: Declaraciones (Globales y Funciones) ---
-            $declarationsVisitor = new DeclarationVisitor();
+            // Primera Pasada de declaraciones
+            $declarationsVisitor = new DeclarationVisitor($errorRepo);
             $declarationsVisitor->visit($tree);
+
+            // Si hay errores de tipos, variables duplicadas, etc., abortamos la ejecución
+            if ($errorRepo->hasErrors()) {
+                return [
+                    'output' => '',
+                    'errors' => $errorRepo->toArray(),
+                    'environment' => $declarationsVisitor->currentEnvironment->variables
+                ];
+            }
 
             // Extraer el estado recolectado
             $globalEnv = $declarationsVisitor->currentEnvironment;
             $functionsMap = $declarationsVisitor->functions;
 
             // --- 4. Segunda Pasada: Ejecución ---
-            $visitor = new InterpreterVisitor($globalEnv, $functionsMap);
-            
-            // Arrancar el programa desde el punto de entrada
+            $visitor = new InterpreterVisitor($globalEnv, $functionsMap, $errorRepo);
             $visitor->executeMain();
-            
-            // Obtener la salida
             $consoleOutput = $visitor->output;
 
         } catch (\Exception $e) {
-            // Capturamos cualquier SemanticError lanzado por los visitors
-            $consoleOutput = "Error en tiempo de ejecución: " . $e->getMessage();
+            // Errores fatales inesperados del motor de PHP o memoria
+            $errorRepo->add(new InterpreterError(ErrorType::Fatal, $e->getMessage(), 0, 0));
         }
 
         return [
-            'output' => $consoleOutput,
-            // Puede retornar también el entorno final si le sirve para debugging
-            'environment' => isset($globalEnv) ? $globalEnv->variables : [] 
+            'output'      => $consoleOutput,
+            'errors'      => $errorRepo->toArray(),
+            'environment' => isset($globalEnv) ? $globalEnv->variables : [],
         ];
     }
 }

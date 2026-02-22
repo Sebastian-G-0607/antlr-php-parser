@@ -52,7 +52,13 @@ trait ExpresionesHandler
     public function visitId(IdContext $context): ValueWrapper
     {
         $name = $context->ID()->getText();
-        return $this->currentEnvironment->getVariable($name, $context->getStart());
+        try {
+            return $this->currentEnvironment->getVariable($name, $context->getStart());
+        } catch (SemanticError $e) {
+            $token = $context->getStart();
+            $this->errorRepo->addSemantic("Variable '$name' not found", $token->getLine(), $token->getCharPositionInLine() + 1);
+            return new NilValue();
+        }
     }
 
     public function visitCallee(CalleeContext $context): ValueWrapper
@@ -62,10 +68,12 @@ trait ExpresionesHandler
         foreach ($context->call() as $call) {
             if ($call instanceof FuncCallContext) {
                 if (!($callee instanceof FunctionValue)) {
-                    throw new SemanticError(
+                    $token = $context->getStart();
+                    $this->errorRepo->addSemantic(
                         "Cannot call a non-function value: " . get_class($callee),
-                        $context->getStart()
+                        $token->getLine(), $token->getCharPositionInLine() + 1
                     );
+                    return new NilValue();
                 }
                 $callee = $this->invokeFuncCall($callee->invocable, $call->expList());
             }
@@ -88,7 +96,12 @@ trait ExpresionesHandler
         
         if ($invocable->arity() !== -1){    // si la función no es variádica, validar número de argumentos
             if ($context !== null && count($arguments) !== $invocable->arity()) {
-                throw new Exception("Error: Expected " . $invocable->arity() . " arguments, got " . count($arguments));
+                $token = $context->getStart();
+                $this->errorRepo->addSemantic(
+                    "Expected " . $invocable->arity() . " arguments, got " . count($arguments),
+                    $token->getLine(), $token->getCharPositionInLine() + 1
+                );
+                return new NilValue();
             }
         }
         // TODO: validar tipos de argumentos
@@ -121,14 +134,15 @@ trait ExpresionesHandler
     {
         $value = $this->visit($context->expr());
 
-        return match (true) {
-            $value instanceof IntValue   => new IntValue(-$value->value),
-            $value instanceof FloatValue => new FloatValue(-$value->value),
-            default => throw new SemanticError(
-                "Cannot negate type " . get_class($value),
-                $context->getStart()
-            ),
-        };
+        if ($value instanceof IntValue)   return new IntValue(-$value->value);
+        if ($value instanceof FloatValue) return new FloatValue(-$value->value);
+
+        $token = $context->getStart();
+        $this->errorRepo->addSemantic(
+            "Cannot negate type " . get_class($value),
+            $token->getLine(), $token->getCharPositionInLine() + 1
+        );
+        return new NilValue();
     }
 
     // ── Suma y resta ───────────────────────────────────────────
@@ -214,7 +228,9 @@ trait ExpresionesHandler
         if (($op === '/' || $op === '%') &&
             (($right instanceof IntValue && $right->value === 0) ||
              ($right instanceof FloatValue && $right->value === 0.0))) {
-            throw new SemanticError("Division by zero", $context->getStart());
+            $token = $context->getStart();
+            $this->errorRepo->addSemantic("Division by zero", $token->getLine(), $token->getCharPositionInLine() + 1);
+            return new NilValue();
         }
 
         return match (true) {
@@ -337,14 +353,22 @@ trait ExpresionesHandler
             $left instanceof RuneValue && $right instanceof RuneValue
                 => new BoolValue($this->compareValues(ord($left->value), ord($right->value), $op)),
 
-            default => throw new SemanticError(
-                "Invalid comparison: " . get_class($left) . " $op " . get_class($right),
-                $context->getStart()
-            ),
+            default => null,
         };
+
+        if ($result === null) {
+            $token = $context->getStart();
+            $this->errorRepo->addSemantic(
+                "Invalid comparison: " . get_class($left) . " $op " . get_class($right),
+                $token->getLine(), $token->getCharPositionInLine() + 1
+            );
+            return new NilValue();
+        }
+
+        return $result;
     }
 
-    // ── Igualdad (==, !=) ──────────────────────────────────────
+    // ── Igualdad (==, != ──────────────────────────────────────
 
     public function visitEquality(EqualityContext $context): ValueWrapper
     {
@@ -410,7 +434,9 @@ trait ExpresionesHandler
         $left = $this->visit($context->expr(0));
 
         if (!($left instanceof BoolValue)) {
-            throw new SemanticError("Left operand of '&&' must be bool", $context->getStart());
+            $token = $context->getStart();
+            $this->errorRepo->addSemantic("Left operand of '&&' must be bool", $token->getLine(), $token->getCharPositionInLine() + 1);
+            return new BoolValue(false);
         }
 
         // Cortocircuito: si left es false, no evaluar right
@@ -421,7 +447,9 @@ trait ExpresionesHandler
         $right = $this->visit($context->expr(1));
 
         if (!($right instanceof BoolValue)) {
-            throw new SemanticError("Right operand of '&&' must be bool", $context->getStart());
+            $token = $context->getStart();
+            $this->errorRepo->addSemantic("Right operand of '&&' must be bool", $token->getLine(), $token->getCharPositionInLine() + 1);
+            return new BoolValue(false);
         }
 
         return new BoolValue($left->value && $right->value);
@@ -432,7 +460,9 @@ trait ExpresionesHandler
         $left = $this->visit($context->expr(0));
 
         if (!($left instanceof BoolValue)) {
-            throw new SemanticError("Left operand of '||' must be bool", $context->getStart());
+            $token = $context->getStart();
+            $this->errorRepo->addSemantic("Left operand of '||' must be bool", $token->getLine(), $token->getCharPositionInLine() + 1);
+            return new BoolValue(false);
         }
 
         // Cortocircuito: si left es true, no evaluar right
@@ -443,7 +473,9 @@ trait ExpresionesHandler
         $right = $this->visit($context->expr(1));
 
         if (!($right instanceof BoolValue)) {
-            throw new SemanticError("Right operand of '||' must be bool", $context->getStart());
+            $token = $context->getStart();
+            $this->errorRepo->addSemantic("Right operand of '||' must be bool", $token->getLine(), $token->getCharPositionInLine() + 1);
+            return new BoolValue(false);
         }
 
         return new BoolValue($left->value || $right->value);
@@ -457,28 +489,59 @@ trait ExpresionesHandler
 
         // El lado izquierdo debe ser un identificador
         if (!($leftExpr instanceof IdContext)) {
-            throw new SemanticError("Invalid assignment target", $context->getStart());
+            $token = $context->getStart();
+            $this->errorRepo->addSemantic("Invalid assignment target", $token->getLine(), $token->getCharPositionInLine() + 1);
+            return new NilValue();
         }
 
         $name  = $leftExpr->ID()->getText();
         $token = $context->expr(1)->getStart();
 
-
         // comprobar que sean del mismo tipo el valor nuevo con el valor actual
-        $currentValue = $this->currentEnvironment->getVariable($name, $token);
+        try {
+            $currentValue = $this->currentEnvironment->getVariable($name, $token);
+        } catch (SemanticError $e) {
+            $this->errorRepo->addSemantic("Variable '$name' not found", $token->getLine(), $token->getCharPositionInLine() + 1);
+            return new NilValue();
+        }
+
         if (get_class($currentValue) !== get_class($right)) {
-            throw new SemanticError("Type mismatch in assignment: cannot assign " . get_class($right) . " to " . get_class($currentValue), $token);
+            $this->errorRepo->addSemantic(
+                "Type mismatch in assignment: cannot assign " . get_class($right) . " to " . get_class($currentValue),
+                $token->getLine(), $token->getCharPositionInLine() + 1
+            );
+            return new NilValue();
         }
 
         if ($op === '=') {
-            return $this->currentEnvironment->assignVariable($name, $right, $token);
+            try {
+                return $this->currentEnvironment->assignVariable($name, $right, $token);
+            } catch (SemanticError $e) {
+                $this->errorRepo->addSemantic("Variable '$name' not found", $token->getLine(), $token->getCharPositionInLine() + 1);
+                return new NilValue();
+            }
         }
 
-        $current    = $this->currentEnvironment->getVariable($name, $token);
+        try {
+            $current = $this->currentEnvironment->getVariable($name, $token);
+        } catch (SemanticError $e) {
+            $this->errorRepo->addSemantic("Variable '$name' not found", $token->getLine(), $token->getCharPositionInLine() + 1);
+            return new NilValue();
+        }
+
         $compoundOp = substr($op, 0, 1);
         $newValue   = $this->computeArithmetic($current, $right, $compoundOp, $context->getStart());
 
-        return $this->currentEnvironment->assignVariable($name, $newValue, $token);
+        if ($newValue instanceof NilValue) {
+            return new NilValue();
+        }
+
+        try {
+            return $this->currentEnvironment->assignVariable($name, $newValue, $token);
+        } catch (SemanticError $e) {
+            $this->errorRepo->addSemantic("Variable '$name' not found", $token->getLine(), $token->getCharPositionInLine() + 1);
+            return new NilValue();
+        }
     }
 
     private function compareValues(mixed $left, mixed $right, string $op): bool
@@ -502,10 +565,11 @@ trait ExpresionesHandler
         if ($op === '/' &&
             (($right instanceof IntValue && $right->value === 0) ||
              ($right instanceof FloatValue && $right->value === 0.0))) {
-            throw new SemanticError("Division by zero", $token);
+            $this->errorRepo->addSemantic("Division by zero", $token->getLine(), $token->getCharPositionInLine() + 1);
+            return new NilValue();
         }
 
-        return match (true) {
+        $result = match (true) {
             // int op int → int
             $left instanceof IntValue && $right instanceof IntValue && $op === '+'
                 => new IntValue($left->value + $right->value),
@@ -550,10 +614,17 @@ trait ExpresionesHandler
             $left instanceof StringValue && $right instanceof StringValue && $op === '+'
                 => new StringValue($left->value . $right->value),
 
-            default => throw new SemanticError(
-                "Invalid operation: " . get_class($left) . " $op " . get_class($right),
-                $token
-            ),
+            default => null,
         };
+
+        if ($result === null) {
+            $this->errorRepo->addSemantic(
+                "Invalid operation: " . get_class($left) . " $op " . get_class($right),
+                $token->getLine(), $token->getCharPositionInLine() + 1
+            );
+            return new NilValue();
+        }
+
+        return $result;
     }
 }

@@ -12,7 +12,7 @@ class InterpreterVisitor extends GolampiBaseVisitor
     public array $functions = [];
     public Environment $currentEnvironment;
 
-    public function __construct(Environment $globalEnvironment, array $functions){
+    public function __construct(Environment $globalEnvironment, array $functions, public ErrorsTable $errorRepo){
         $this->currentEnvironment = $globalEnvironment;
         $this->functions = $functions;
         $this->output = "";
@@ -47,7 +47,8 @@ class InterpreterVisitor extends GolampiBaseVisitor
     public function executeMain(): void
     {
         if (!isset($this->functions['main'])) {
-            throw new Exception("Error: Function 'main' not found.");
+            $this->errorRepo->addSemantic("Function 'main' not found", 0, 0);
+            return;
         }
         
         $mainCtx = $this->functions['main'];
@@ -56,8 +57,8 @@ class InterpreterVisitor extends GolampiBaseVisitor
             foreach ($mainCtx->inst() as $inst) {
                 $this->visit($inst);
             }
-        } catch (Exception $e) {
-            $this->output = $e->getMessage();
+        } catch (\Exception $e) {
+            $this->errorRepo->addSemantic($e->getMessage(), 0, 0);
         }
     }
 
@@ -97,7 +98,11 @@ class InterpreterVisitor extends GolampiBaseVisitor
 
                 // se verifica que el tipo del valor coincida con el tipo declarado
                 if (!($value instanceof $languageType)) {
-                    throw new SemanticError("Type mismatch: expected $type", $token);
+                    $this->errorRepo->addSemantic(
+                        "Type mismatch: expected $type",
+                        $token->getLine(), $token->getCharPositionInLine() + 1
+                    );
+                    return null;
                 }
             } else {
                 $type = $ctx->type()->getText();
@@ -107,7 +112,10 @@ class InterpreterVisitor extends GolampiBaseVisitor
             try {
                 $this->currentEnvironment->declareVariable($name, $value, $token);
             } catch (SemanticError $e) {
-                throw $e;
+                $this->errorRepo->addSemantic(
+                    "Variable '$name' already declared",
+                    $token->getLine(), $token->getCharPositionInLine() + 1
+                );
             }
     
             return null;
@@ -119,7 +127,11 @@ class InterpreterVisitor extends GolampiBaseVisitor
         $languageType = $this->getType($type);
 
         if (count($exprs) > 0 && count($ids) !== count($exprs)) {
-            throw new SemanticError("Number of variables and expressions do not match", $ids[0]->getSymbol());
+            $this->errorRepo->addSemantic(
+                "Number of variables and expressions do not match",
+                $ids[0]->getSymbol()->getLine(), $ids[0]->getSymbol()->getCharPositionInLine() + 1
+            );
+            return null;
         }
 
         for ($i = 0; $i < count($ids); $i++) {
@@ -130,7 +142,11 @@ class InterpreterVisitor extends GolampiBaseVisitor
                 $value = $this->visit($exprs[$i]);
 
                 if (!($value instanceof $languageType)) {
-                    throw new SemanticError("Type mismatch: expected $type", $token);
+                    $this->errorRepo->addSemantic(
+                        "Type mismatch: expected $type",
+                        $token->getLine(), $token->getCharPositionInLine() + 1
+                    );
+                    continue;
                 }
             } else {
                 $value = $this->defaultValue($type);
@@ -139,7 +155,10 @@ class InterpreterVisitor extends GolampiBaseVisitor
             try {
                 $this->currentEnvironment->declareVariable($name, $value, $token);
             } catch (SemanticError $e) {
-                throw $e;
+                $this->errorRepo->addSemantic(
+                    "Variable '$name' already declared",
+                    $token->getLine(), $token->getCharPositionInLine() + 1
+                );
             }
         }
         return null;
@@ -152,15 +171,20 @@ class InterpreterVisitor extends GolampiBaseVisitor
     
             if ($ctx->expr() !== null) {
                 $value = $this->visit($ctx->expr(0));
-                $this->currentEnvironment->declareVariable($name, $value, $token);               
+
+                try {
+                    $this->currentEnvironment->declareVariable($name, $value, $token);
+                } catch (SemanticError $e) {
+                    $this->errorRepo->addSemantic(
+                        "Variable '$name' already declared",
+                        $token->getLine(), $token->getCharPositionInLine() + 1
+                    );
+                }
             } else {
-                throw new SemanticError("Short variable declaration requires an initializer", $token);
-            }
-    
-            try {
-                $this->currentEnvironment->declareVariable($name, $value, $token);
-            } catch (SemanticError $e) {
-                throw $e;
+                $this->errorRepo->addSemantic(
+                    "Short variable declaration requires an initializer",
+                    $token->getLine(), $token->getCharPositionInLine() + 1
+                );
             }
     
             return null;
@@ -170,10 +194,11 @@ class InterpreterVisitor extends GolampiBaseVisitor
             $exprs = $ctx->expr();
 
             if (count($ids) !== count($exprs)) {
-                throw new SemanticError(
+                $this->errorRepo->addSemantic(
                     "Number of variables and expressions do not match",
-                    $ids[0]->getSymbol()
+                    $ids[0]->getSymbol()->getLine(), $ids[0]->getSymbol()->getCharPositionInLine() + 1
                 );
+                return null;
             }
 
             for ($i = 0; $i < count($ids); $i++) {
@@ -184,7 +209,10 @@ class InterpreterVisitor extends GolampiBaseVisitor
                 try {
                     $this->currentEnvironment->declareVariable($name, $value, $token);
                 } catch (SemanticError $e) {
-                    throw $e;
+                    $this->errorRepo->addSemantic(
+                        "Variable '$name' already declared",
+                        $token->getLine(), $token->getCharPositionInLine() + 1
+                    );
                 }
             }
         }

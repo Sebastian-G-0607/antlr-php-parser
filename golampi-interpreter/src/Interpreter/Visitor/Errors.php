@@ -5,27 +5,33 @@ use Antlr\Antlr4\Runtime\Recognizer;
 use Antlr\Antlr4\Runtime\Token;
 use Antlr\Antlr4\Runtime\Error\Exceptions\RecognitionException;
 use Antlr\Antlr4\Runtime\Error\Exceptions\ParseCancellationException;
+use ErrorsTable;
 
 class SemanticError extends Exception
 {
-    public function __construct(string $message, Token $token)
+    public function __construct(string $message, public Token $token)
     {
-        $fullMessage = $message . " in line " . $token->getLine() . ", column " . $token->getCharPositionInLine();
+        $column = $token->getCharPositionInLine() + 1;
+        $fullMessage = sprintf("%s in line %d, column %d", $message, $token->getLine(), $column);
+        
         parent::__construct($fullMessage);
     }
 }
 
 class RuntimeError extends Exception
 {
-    public function __construct(string $message, Token $token)
+    public function __construct(string $message, public Token $token)
     {
-        $fullMessage = "[Runtime Error] " . $message . " in line " . $token->getLine();
+        $column = $token->getCharPositionInLine() + 1;
+        $fullMessage = sprintf("[Runtime Error] %s in line %d, column %d", $message, $token->getLine(), $column);
+        
         parent::__construct($fullMessage);
     }
 }
-
 class LexicalErrorListener extends BaseErrorListener
 {
+    public function __construct(private ErrorsTable $errorRepo) {}
+
     public function syntaxError(
         Recognizer $recognizer,
         ?object $offendingSymbol,
@@ -34,12 +40,18 @@ class LexicalErrorListener extends BaseErrorListener
         string $msg,
         ?RecognitionException $e
     ): void {
-        throw new ParseCancellationException("Lexical error in line $line:$charPositionInLine - $msg");
+        $columna = $charPositionInLine + 1;
+        $mensajeCompleto = "Lexical error: " . $msg;
+
+        // Idealmente, su ErrorRepository debería tener un método así:
+        $this->errorRepo->addLexical($mensajeCompleto, $line, $columna);
     }
 }
 
 class SyntaxErrorListener extends BaseErrorListener
 {
+    public function __construct(private ErrorsTable $errorRepo) {}
+
     public function syntaxError(
         Recognizer $recognizer,
         ?object $offendingSymbol,
@@ -48,6 +60,9 @@ class SyntaxErrorListener extends BaseErrorListener
         string $msg,
         ?RecognitionException $e
     ): void {
-        throw new ParseCancellationException("Syntax error in line $line:$charPositionInLine - $msg");
+        $token = $offendingSymbol;
+        $columna = $charPositionInLine + 1;
+        
+        $this->errorRepo->addSyntactic("Syntax error: " . $msg, $line, $columna);
     }
 }
