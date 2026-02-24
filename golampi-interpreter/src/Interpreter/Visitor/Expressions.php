@@ -483,7 +483,11 @@ trait ExpresionesHandler
 
     public function visitAssign(AssignContext $context): ValueWrapper
     {
-        $leftExpr = $context->expr(0);
+        $leftExpr = $this->visit($context->expr(0));
+        if ($leftExpr instanceof ConstWrapper) {
+            $this->errorRepo->addSemantic("Cannot assign a constant value", $context->getStart()->getLine(), $context->getStart()->getCharPositionInLine() + 1);
+            return new NilValue();
+        }
         $op       = $context->asgnOp()->getText();
         $right    = $this->visit($context->expr(1));
 

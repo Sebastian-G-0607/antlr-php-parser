@@ -4,6 +4,7 @@ use Context\ArrayAccessContext;
 use Context\VarDclContext;
 use Context\ShortVarDclContext;
 use Context\BlockStmtContext;
+use Context\ConstDclContext;
 
 class InterpreterVisitor extends GolampiBaseVisitor
 {
@@ -27,6 +28,18 @@ class InterpreterVisitor extends GolampiBaseVisitor
             "string" => new StringValue(""),
             "bool" => new BoolValue(false),
             "rune" => new RuneValue("\0"),
+            default => throw new \InvalidArgumentException("Unknown type: $type"),
+        };
+    }
+
+    public function constValue(string $type, $value): ValueWrapper
+    {
+        return match ($type) {
+            "int" => new IntConstValue($value),
+            "float" => new FloatConstValue($value),
+            "string" => new StringConstValue($value),
+            "bool" => new BoolConstValue($value),
+            "rune" => new RuneConstValue($value),
             default => throw new \InvalidArgumentException("Unknown type: $type"),
         };
     }
@@ -161,6 +174,49 @@ class InterpreterVisitor extends GolampiBaseVisitor
                 );
             }
         }
+        return null;
+    }
+
+        public function visitConstDcl(ConstDclContext $context){
+        $name = $context->ID()->getText();
+        $token = $context->ID()->getSymbol();
+
+        if ($context->expr() === null) {
+            $this->errorRepo->addSemantic(
+                "Constant '$name' must be initialized",
+                $token->getLine(), $token->getCharPositionInLine() + 1
+            );
+            return null;
+        }
+
+        if (array_key_exists($name, $this->currentEnvironment->variables)) {
+            $this->errorRepo->addSemantic(
+                "Name '$name' is already used by a variable",
+                $token->getLine(), $token->getCharPositionInLine() + 1
+            );
+            return null;
+        }
+
+        if (isset($this->functions[$name])) {
+            $this->errorRepo->addSemantic(
+                "Name '$name' is already used by a function",
+                $token->getLine(), $token->getCharPositionInLine() + 1
+            );
+            return null;
+        }
+
+        // se obtiene el valor de la expresión
+        $expression = $this->visit($context->expr());
+
+        try {
+            $this->currentEnvironment->declareVariable($name, $this->constValue($context->type()->getText(), $expression->value), $token);
+        } catch (SemanticError $e) {
+            $this->errorRepo->addSemantic(
+                "Constant '$name' already declared",
+                $token->getLine(), $token->getCharPositionInLine() + 1
+            );
+        }
+
         return null;
     }
 
