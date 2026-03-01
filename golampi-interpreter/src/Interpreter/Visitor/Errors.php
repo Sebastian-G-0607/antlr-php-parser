@@ -63,6 +63,25 @@ class SyntaxErrorListener extends BaseErrorListener
         $token = $offendingSymbol;
         $columna = $charPositionInLine + 1;
         
-        $this->errorRepo->addSyntactic("Syntax error: " . $msg, $line, $columna);
+        // Clean up common technical names
+        $msg = str_replace('<EOF>', 'end of file', $msg);
+        $msg = str_replace('ID', 'identifier', $msg);
+
+        // Format errors using regular expressions
+        if (preg_match("/extraneous input '(.*?)' expecting \{(.*?)\}/", $msg, $matches) || preg_match("/extraneous input '(.*?)' expecting (.*)/", $msg, $matches)) {
+            $msgFormat = "Unexpected input '%s'. Expected: %s";
+            $msg = sprintf($msgFormat, $matches[1], $matches[2]);
+        } elseif (preg_match("/mismatched input '(.*?)' expecting \{(.*?)\}/", $msg, $matches) || preg_match("/mismatched input '(.*?)' expecting (.*)/", $msg, $matches)) {
+            $msgFormat = "Mismatched input '%s'. Expected: %s";
+            $msg = sprintf($msgFormat, $matches[1], $matches[2]);
+        } elseif (preg_match("/missing '(.*?)' at '(.*?)'/", $msg, $matches) || preg_match("/missing (.*?) at '(.*?)'/", $msg, $matches)) {
+            $msgFormat = "Missing '%s' near '%s'";
+            $msg = sprintf($msgFormat, $matches[1], $matches[2]);
+        } elseif (preg_match("/no viable alternative at input '(.*?)'/", $msg, $matches)) {
+            $msgFormat = "Unrecognized input near '%s'";
+            $msg = sprintf($msgFormat, $matches[1]);
+        }
+        
+        $this->errorRepo->addSyntactic($msg, $line, $columna);
     }
 }

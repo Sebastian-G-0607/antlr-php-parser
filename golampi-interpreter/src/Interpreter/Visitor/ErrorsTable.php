@@ -2,9 +2,9 @@
 
 enum ErrorType: string
 {
-    case Lexical    = 'Léxico';
-    case Syntactic  = 'Sintáctico';
-    case Semantic   = 'Semántico';
+    case Lexical    = 'Lexical';
+    case Syntactic  = 'Syntactic';
+    case Semantic   = 'Semantic';
     case Fatal      = 'Fatal';
 }
 
@@ -29,7 +29,7 @@ class InterpreterError
 
     public function __toString(): string
     {
-        return "[{$this->type->value}] {$this->description} (línea {$this->line}, columna {$this->column})";
+        return "[{$this->type->value}] {$this->description} (line {$this->line}, column {$this->column})";
     }
 }
 
@@ -37,24 +37,25 @@ class ErrorsTable
 {
     private array $errors = [];
 
-    public function add(InterpreterError $error): void
+    public function add(InterpreterError $error): string
     {
         $this->errors[] = $error;
+        return $this->formatError($error);
     }
 
-    public function addLexical(string $description, int $line, int $column): void
+    public function addLexical(string $description, int $line, int $column): string
     {
-        $this->add(new InterpreterError(ErrorType::Lexical, $description, $line, $column));
+        return $this->add(new InterpreterError(ErrorType::Lexical, $description, $line, $column));
     }
 
-    public function addSyntactic(string $description, int $line, int $column): void
+    public function addSyntactic(string $description, int $line, int $column): string
     {
-        $this->add(new InterpreterError(ErrorType::Syntactic, $description, $line, $column));
+        return $this->add(new InterpreterError(ErrorType::Syntactic, $description, $line, $column));
     }
 
-    public function addSemantic(string $description, int $line, int $column): void
+    public function addSemantic(string $description, int $line, int $column): string
     {
-        $this->add(new InterpreterError(ErrorType::Semantic, $description, $line, $column));
+        return $this->add(new InterpreterError(ErrorType::Semantic, $description, $line, $column));
     }
 
     public function hasErrors(): bool
@@ -87,5 +88,19 @@ class ErrorsTable
     public function clear(): void
     {
         $this->errors = [];
+    }
+
+    private function formatError(InterpreterError $error): string
+    {
+        return "Error: [{$error->type->value}] {$error->description} (line {$error->line}, column {$error->column})\n";
+    }
+
+    public function formatAllErrors(): string
+    {
+        $output = '';
+        foreach ($this->errors as $error) {
+            $output .= $this->formatError($error);
+        }
+        return $output;
     }
 }

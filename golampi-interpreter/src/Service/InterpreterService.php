@@ -33,7 +33,7 @@ class InterpreterService
             // sentido hacer análisis semántico.
             if ($errorRepo->hasErrors()) {
                 return [
-                    'output' => '',
+                    'output' => $errorRepo->formatAllErrors(),
                     'errors' => $errorRepo->toArray(),
                     'environment' => []
                 ];
@@ -46,7 +46,7 @@ class InterpreterService
             // Si hay errores de tipos, variables duplicadas, etc., abortamos la ejecución
             if ($errorRepo->hasErrors()) {
                 return [
-                    'output' => '',
+                    'output' => $declarationsVisitor->output,
                     'errors' => $errorRepo->toArray(),
                     'environment' => $declarationsVisitor->currentEnvironment->variables
                 ];
@@ -55,15 +55,24 @@ class InterpreterService
             // Extraer el estado recolectado
             $globalEnv = $declarationsVisitor->currentEnvironment;
             $functionsMap = $declarationsVisitor->functions;
+            $output = $declarationsVisitor->output;
 
             // --- 4. Segunda Pasada: Ejecución ---
-            $visitor = new InterpreterVisitor($globalEnv, $functionsMap, $errorRepo);
+            $visitor = new InterpreterVisitor($globalEnv, $functionsMap, $errorRepo, $output);
             $visitor->executeMain();
             $consoleOutput = $visitor->output;
-
-        } catch (\Exception $e) {
-            // Errores fatales inesperados del motor de PHP o memoria
-            $errorRepo->add(new InterpreterError(ErrorType::Fatal, $e->getMessage(), 0, 0));
+        }
+        catch (ReturnException $e) {
+            $consoleOutput = (isset($visitor) ? $visitor->output : '') . $errorRepo->add(new InterpreterError(ErrorType::Semantic, "Return statement outside of function", 0, 0));
+        }
+        catch (BreakException $e){
+            $consoleOutput = (isset($visitor) ? $visitor->output : '') . $errorRepo->add(new InterpreterError(ErrorType::Semantic, "Break statement outside of loop", 0, 0));
+        }
+        catch (ContinueException $e){
+            $consoleOutput = (isset($visitor) ? $visitor->output : '') . $errorRepo->add(new InterpreterError(ErrorType::Semantic, "Continue statement outside of loop", 0, 0));
+        }
+        catch (\Exception $e) {
+            $consoleOutput = (isset($visitor) ? $visitor->output : '') . $errorRepo->add(new InterpreterError(ErrorType::Fatal, $e->getMessage(), 0, 0));
         }
 
         return [

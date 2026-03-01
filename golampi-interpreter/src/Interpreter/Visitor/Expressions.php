@@ -64,7 +64,7 @@ trait ExpresionesHandler
             return $this->currentEnvironment->getVariable($name, $context->getStart());
         } catch (SemanticError $e) {
             $token = $context->getStart();
-            $this->errorRepo->addSemantic("Variable '$name' not found", $token->getLine(), $token->getCharPositionInLine() + 1);
+            $this->output .= $this->errorRepo->addSemantic("Variable '$name' not found", $token->getLine(), $token->getCharPositionInLine() + 1);
             return new NilValue();
         }
     }
@@ -77,7 +77,7 @@ trait ExpresionesHandler
             if ($call instanceof FuncCallContext) {
                 if (!($callee instanceof FunctionValue)) {
                     $token = $context->getStart();
-                    $this->errorRepo->addSemantic(
+                    $this->output .= $this->errorRepo->addSemantic(
                         "Cannot call a non-function value: " . get_class($callee),
                         $token->getLine(), $token->getCharPositionInLine() + 1
                     );
@@ -105,7 +105,7 @@ trait ExpresionesHandler
         if ($invocable->arity() !== -1){    // si la función no es variádica, validar número de argumentos
             if ($context !== null && count($arguments) !== $invocable->arity()) {
                 $token = $context->getStart();
-                $this->errorRepo->addSemantic(
+                $this->output .= $this->errorRepo->addSemantic(
                     "Expected " . $invocable->arity() . " arguments, got " . count($arguments),
                     $token->getLine(), $token->getCharPositionInLine() + 1
                 );
@@ -152,7 +152,7 @@ trait ExpresionesHandler
         if ($value instanceof FloatValue) return new FloatValue(-$value->value);
 
         $token = $context->getStart();
-        $this->errorRepo->addSemantic(
+        $this->output .= $this->errorRepo->addSemantic(
             "Cannot negate type " . get_class($value),
             $token->getLine(), $token->getCharPositionInLine() + 1
         );
@@ -243,7 +243,7 @@ trait ExpresionesHandler
             (($right instanceof IntValue && $right->value === 0) ||
              ($right instanceof FloatValue && $right->value === 0.0))) {
             $token = $context->getStart();
-            $this->errorRepo->addSemantic("Division by zero", $token->getLine(), $token->getCharPositionInLine() + 1);
+            $this->output .= $this->errorRepo->addSemantic("Division by zero", $token->getLine(), $token->getCharPositionInLine() + 1);
             return new NilValue();
         }
 
@@ -372,7 +372,7 @@ trait ExpresionesHandler
 
         if ($result === null) {
             $token = $context->getStart();
-            $this->errorRepo->addSemantic(
+            $this->output .= $this->errorRepo->addSemantic(
                 "Invalid comparison: " . get_class($left) . " $op " . get_class($right),
                 $token->getLine(), $token->getCharPositionInLine() + 1
             );
@@ -449,7 +449,7 @@ trait ExpresionesHandler
 
         if (!($left instanceof BoolValue)) {
             $token = $context->getStart();
-            $this->errorRepo->addSemantic("Left operand of '&&' must be bool", $token->getLine(), $token->getCharPositionInLine() + 1);
+            $this->output .= $this->errorRepo->addSemantic("Left operand of '&&' must be bool", $token->getLine(), $token->getCharPositionInLine() + 1);
             return new BoolValue(false);
         }
 
@@ -462,7 +462,7 @@ trait ExpresionesHandler
 
         if (!($right instanceof BoolValue)) {
             $token = $context->getStart();
-            $this->errorRepo->addSemantic("Right operand of '&&' must be bool", $token->getLine(), $token->getCharPositionInLine() + 1);
+            $this->output .= $this->errorRepo->addSemantic("Right operand of '&&' must be bool", $token->getLine(), $token->getCharPositionInLine() + 1);
             return new BoolValue(false);
         }
 
@@ -475,7 +475,7 @@ trait ExpresionesHandler
 
         if (!($left instanceof BoolValue)) {
             $token = $context->getStart();
-            $this->errorRepo->addSemantic("Left operand of '||' must be bool", $token->getLine(), $token->getCharPositionInLine() + 1);
+            $this->output .= $this->errorRepo->addSemantic("Left operand of '||' must be bool", $token->getLine(), $token->getCharPositionInLine() + 1);
             return new BoolValue(false);
         }
 
@@ -488,7 +488,7 @@ trait ExpresionesHandler
 
         if (!($right instanceof BoolValue)) {
             $token = $context->getStart();
-            $this->errorRepo->addSemantic("Right operand of '||' must be bool", $token->getLine(), $token->getCharPositionInLine() + 1);
+            $this->output .= $this->errorRepo->addSemantic("Right operand of '||' must be bool", $token->getLine(), $token->getCharPositionInLine() + 1);
             return new BoolValue(false);
         }
 
@@ -500,7 +500,7 @@ trait ExpresionesHandler
         $leftExpr = $this->visit($context->expr(0));
 
         if ($leftExpr instanceof ConstWrapper) {
-            $this->errorRepo->addSemantic("Cannot assign a constant value", $context->getStart()->getLine(), $context->getStart()->getCharPositionInLine() + 1);
+            $this->output .= $this->errorRepo->addSemantic("Cannot assign a constant value", $context->getStart()->getLine(), $context->getStart()->getCharPositionInLine() + 1);
             return new NilValue();
         }
         $op       = $context->asgnOp()->getText();
@@ -509,7 +509,7 @@ trait ExpresionesHandler
         // El lado izquierdo debe ser un identificador
         if (!($context->expr(0) instanceof IdContext)) {
             $token = $context->getStart();
-            $this->errorRepo->addSemantic("Invalid assignment target", $token->getLine(), $token->getCharPositionInLine() + 1);
+            $this->output .= $this->errorRepo->addSemantic("Invalid assignment target", $token->getLine(), $token->getCharPositionInLine() + 1);
             return new NilValue();
         }
 
@@ -520,12 +520,12 @@ trait ExpresionesHandler
         try {
             $currentValue = $this->currentEnvironment->getVariable($name, $token);
         } catch (SemanticError $e) {
-            $this->errorRepo->addSemantic("Variable '$name' not found", $token->getLine(), $token->getCharPositionInLine() + 1);
+            $this->output .= $this->errorRepo->addSemantic("Variable '$name' not found", $token->getLine(), $token->getCharPositionInLine() + 1);
             return new NilValue();
         }
 
         if (get_class($currentValue) !== get_class($right)) {
-            $this->errorRepo->addSemantic(
+            $this->output .= $this->errorRepo->addSemantic(
                 "Type mismatch in assignment: cannot assign " . get_class($right) . " to " . get_class($currentValue),
                 $token->getLine(), $token->getCharPositionInLine() + 1
             );
@@ -536,7 +536,7 @@ trait ExpresionesHandler
             try {
                 return $this->currentEnvironment->assignVariable($name, $right, $token);
             } catch (SemanticError $e) {
-                $this->errorRepo->addSemantic("Variable '$name' not found", $token->getLine(), $token->getCharPositionInLine() + 1);
+                $this->output .= $this->errorRepo->addSemantic("Variable '$name' not found", $token->getLine(), $token->getCharPositionInLine() + 1);
                 return new NilValue();
             }
         }
@@ -544,7 +544,7 @@ trait ExpresionesHandler
         try {
             $current = $this->currentEnvironment->getVariable($name, $token);
         } catch (SemanticError $e) {
-            $this->errorRepo->addSemantic("Variable '$name' not found", $token->getLine(), $token->getCharPositionInLine() + 1);
+            $this->output .= $this->errorRepo->addSemantic("Variable '$name' not found", $token->getLine(), $token->getCharPositionInLine() + 1);
             return new NilValue();
         }
 
@@ -558,7 +558,7 @@ trait ExpresionesHandler
         try {
             return $this->currentEnvironment->assignVariable($name, $newValue, $token);
         } catch (SemanticError $e) {
-            $this->errorRepo->addSemantic("Variable '$name' not found", $token->getLine(), $token->getCharPositionInLine() + 1);
+            $this->output .= $this->errorRepo->addSemantic("Variable '$name' not found", $token->getLine(), $token->getCharPositionInLine() + 1);
             return new NilValue();
         }
     }
@@ -584,7 +584,7 @@ trait ExpresionesHandler
         if ($op === '/' &&
             (($right instanceof IntValue && $right->value === 0) ||
              ($right instanceof FloatValue && $right->value === 0.0))) {
-            $this->errorRepo->addSemantic("Division by zero", $token->getLine(), $token->getCharPositionInLine() + 1);
+            $this->output .= $this->errorRepo->addSemantic("Division by zero", $token->getLine(), $token->getCharPositionInLine() + 1);
             return new NilValue();
         }
 
@@ -637,7 +637,7 @@ trait ExpresionesHandler
         };
 
         if ($result === null) {
-            $this->errorRepo->addSemantic(
+            $this->output .= $this->errorRepo->addSemantic(
                 "Invalid operation: " . get_class($left) . " $op " . get_class($right),
                 $token->getLine(), $token->getCharPositionInLine() + 1
             );

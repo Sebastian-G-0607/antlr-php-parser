@@ -1,6 +1,9 @@
 <?php
 
 use Context\ArrayAccessContext;
+use Context\AssignContext;
+use Context\DeclContext;
+use Context\ExprContext;
 use Context\VarDclContext;
 use Context\ShortVarDclContext;
 use Context\BlockStmtContext;
@@ -11,6 +14,7 @@ use Context\ForStmtContext;
 use Context\ContinueStmtContext;
 use Context\ReturnStmtContext;
 use Context\BreakStmtContext;
+use Slim\Psr7\Message;
 
 class InterpreterVisitor extends GolampiBaseVisitor
 {
@@ -20,10 +24,10 @@ class InterpreterVisitor extends GolampiBaseVisitor
     public array $functions = [];
     public Environment $currentEnvironment;
 
-    public function __construct(Environment $globalEnvironment, array $functions, public ErrorsTable $errorRepo){
+    public function __construct(Environment $globalEnvironment, array $functions, public ErrorsTable $errorRepo, string $output = ""){
         $this->currentEnvironment = $globalEnvironment;
         $this->functions = $functions;
-        $this->output = "";
+        $this->output = $output;
         Embeded::Generate($this->currentEnvironment);
     }
 
@@ -31,7 +35,7 @@ class InterpreterVisitor extends GolampiBaseVisitor
     public function executeMain(): void
     {
         if (!isset($this->functions['main'])) {
-            $this->errorRepo->addSemantic("Function 'main' not found", 0, 0);
+            $this->output .= $this->errorRepo->addSemantic("Function 'main' not found", 0, 0);
             return;
         }
         
@@ -41,8 +45,18 @@ class InterpreterVisitor extends GolampiBaseVisitor
             foreach ($mainCtx->inst() as $inst) {
                 $this->visit($inst);
             }
-        } catch (\Exception $e) {
-            $this->errorRepo->addSemantic($e->getMessage(), 0, 0);
+        }
+        catch (ReturnException $e) {
+            $this->output .= $this->errorRepo->addSemantic($e->getMessage(), $e->line, $e->column);
+        }
+        catch (BreakException $e) {
+            $this->output .= $this->errorRepo->addSemantic($e->getMessage(), $e->line, $e->column);
+        }
+        catch (ContinueException $e) {
+            $this->output .= $this->errorRepo->addSemantic($e->getMessage(), $e->line, $e->column);
+        }
+        catch (\Exception $e) {
+            $this->output .= $this->errorRepo->addSemantic($e->getMessage(), 0, 0);
         }
     }
 
@@ -81,7 +95,7 @@ class InterpreterVisitor extends GolampiBaseVisitor
 
                 // se verifica que el tipo del valor coincida con el tipo declarado
                 if (!($value instanceof $languageType)) {
-                    $this->errorRepo->addSemantic(
+                    $this->output .= $this->errorRepo->addSemantic(
                         "Type mismatch: expected $type",
                         $token->getLine(), $token->getCharPositionInLine() + 1
                     );
@@ -95,7 +109,7 @@ class InterpreterVisitor extends GolampiBaseVisitor
             try {
                 $this->currentEnvironment->declareVariable($name, $value, $token);
             } catch (SemanticError $e) {
-                $this->errorRepo->addSemantic(
+                $this->output .= $this->errorRepo->addSemantic(
                     "Variable '$name' already declared",
                     $token->getLine(), $token->getCharPositionInLine() + 1
                 );
@@ -110,7 +124,7 @@ class InterpreterVisitor extends GolampiBaseVisitor
         $languageType = $this->getType($type);
 
         if (count($exprs) > 0 && count($ids) !== count($exprs)) {
-            $this->errorRepo->addSemantic(
+            $this->output .= $this->errorRepo->addSemantic(
                 "Number of variables and expressions do not match",
                 $ids[0]->getSymbol()->getLine(), $ids[0]->getSymbol()->getCharPositionInLine() + 1
             );
@@ -125,7 +139,7 @@ class InterpreterVisitor extends GolampiBaseVisitor
                 $value = $this->visit($exprs[$i]);
 
                 if (!($value instanceof $languageType)) {
-                    $this->errorRepo->addSemantic(
+                    $this->output .= $this->errorRepo->addSemantic(
                         "Type mismatch: expected $type",
                         $token->getLine(), $token->getCharPositionInLine() + 1
                     );
@@ -138,7 +152,7 @@ class InterpreterVisitor extends GolampiBaseVisitor
             try {
                 $this->currentEnvironment->declareVariable($name, $value, $token);
             } catch (SemanticError $e) {
-                $this->errorRepo->addSemantic(
+                $this->output .= $this->errorRepo->addSemantic(
                     "Variable '$name' already declared",
                     $token->getLine(), $token->getCharPositionInLine() + 1
                 );
@@ -152,7 +166,7 @@ class InterpreterVisitor extends GolampiBaseVisitor
         $token = $context->ID()->getSymbol();
 
         if ($context->expr() === null) {
-            $this->errorRepo->addSemantic(
+            $this->output .= $this->errorRepo->addSemantic(
                 "Constant '$name' must be initialized",
                 $token->getLine(), $token->getCharPositionInLine() + 1
             );
@@ -160,7 +174,7 @@ class InterpreterVisitor extends GolampiBaseVisitor
         }
 
         if (array_key_exists($name, $this->currentEnvironment->variables)) {
-            $this->errorRepo->addSemantic(
+            $this->output .= $this->errorRepo->addSemantic(
                 "Name '$name' is already used by a variable",
                 $token->getLine(), $token->getCharPositionInLine() + 1
             );
@@ -168,7 +182,7 @@ class InterpreterVisitor extends GolampiBaseVisitor
         }
 
         if (isset($this->functions[$name])) {
-            $this->errorRepo->addSemantic(
+            $this->output .= $this->errorRepo->addSemantic(
                 "Name '$name' is already used by a function",
                 $token->getLine(), $token->getCharPositionInLine() + 1
             );
@@ -181,7 +195,7 @@ class InterpreterVisitor extends GolampiBaseVisitor
         try {
             $this->currentEnvironment->declareVariable($name, $this->constValue($context->type()->getText(), $expression->value), $token);
         } catch (SemanticError $e) {
-            $this->errorRepo->addSemantic(
+            $this->output .= $this->errorRepo->addSemantic(
                 "Constant '$name' already declared",
                 $token->getLine(), $token->getCharPositionInLine() + 1
             );
@@ -201,13 +215,13 @@ class InterpreterVisitor extends GolampiBaseVisitor
                 try {
                     $this->currentEnvironment->declareVariable($name, $value, $token);
                 } catch (SemanticError $e) {
-                    $this->errorRepo->addSemantic(
+                    $this->output .= $this->errorRepo->addSemantic(
                         "Variable '$name' already declared",
                         $token->getLine(), $token->getCharPositionInLine() + 1
                     );
                 }
             } else {
-                $this->errorRepo->addSemantic(
+                $this->output .= $this->errorRepo->addSemantic(
                     "Short variable declaration requires an initializer",
                     $token->getLine(), $token->getCharPositionInLine() + 1
                 );
@@ -220,7 +234,7 @@ class InterpreterVisitor extends GolampiBaseVisitor
             $exprs = $ctx->expr();
 
             if (count($ids) !== count($exprs)) {
-                $this->errorRepo->addSemantic(
+                $this->output .= $this->errorRepo->addSemantic(
                     "Number of variables and expressions do not match",
                     $ids[0]->getSymbol()->getLine(), $ids[0]->getSymbol()->getCharPositionInLine() + 1
                 );
@@ -235,7 +249,7 @@ class InterpreterVisitor extends GolampiBaseVisitor
                 try {
                     $this->currentEnvironment->declareVariable($name, $value, $token);
                 } catch (SemanticError $e) {
-                    $this->errorRepo->addSemantic(
+                    $this->output .= $this->errorRepo->addSemantic(
                         "Variable '$name' already declared",
                         $token->getLine(), $token->getCharPositionInLine() + 1
                     );
@@ -248,7 +262,7 @@ class InterpreterVisitor extends GolampiBaseVisitor
         $condition = $this->visit($context->expr());
 
         if (!($condition instanceof BoolValue)) {
-            $this->errorRepo->addSemantic(
+            $this->output .= $this->errorRepo->addSemantic(
                 "Condition in 'if' statement must be a boolean",
                 $context->expr()->getStart()->getLine(), $context->expr()->getStart()->getCharPositionInLine() + 1
             );
@@ -292,7 +306,131 @@ class InterpreterVisitor extends GolampiBaseVisitor
     }
 
     public function visitForStmt(ForStmtContext $context){
+        // caso 1: for init; condition; post { ... }
+        if ($context->forInit() !== null && $context->expr(0) !== null && $context->expr(1) !== null) {
+            if (!($context->forInit()->expr()) instanceof AssignContext){
+                $this->output .= $this->errorRepo->addSemantic(
+                    "For loop initialization must be an assignment",
+                    $context->forInit()->getStart()->getLine(), $context->forInit()->getStart()->getCharPositionInLine() + 1
+                );
+                return new VoidValue();
+            }
+            $previousEnvironment = $this->currentEnvironment;
+            $this->currentEnvironment = new Environment($previousEnvironment);
+    
+            $this->visit($context->forInit());
+    
+            $this->visitInnerFor($context);
+    
+            $this->currentEnvironment = $previousEnvironment;
+    
+            return new VoidValue();
+        }
 
+        // caso 2: for condition { ... } (while)
+        else if ($context->forInit() !== null && $context->expr(0) === null && $context->expr(1) === null) {
+            if (($context->forInit() instanceof DeclContext)){
+                $this->output .= $this->errorRepo->addSemantic(
+                    "While loop initialization cannot be a declaration",
+                    $context->forInit()->getStart()->getLine(), $context->forInit()->getStart()->getCharPositionInLine() + 1
+                );
+                return new VoidValue();
+            }
+            $previousEnvironment = $this->currentEnvironment;
+            $this->currentEnvironment = new Environment($previousEnvironment);
+    
+            $this->visitInnerWhile($context);
+    
+            $this->currentEnvironment = $previousEnvironment;
+    
+            return new VoidValue();
+        }
+
+        // caso 3: for { ... } (infinite loop)
+        else if ($context->forInit() === null && $context->expr(0) === null && $context->expr(1) === null) {
+            $previousEnvironment = $this->currentEnvironment;
+            $this->currentEnvironment = new Environment($previousEnvironment);
+    
+            $this->visitInnerInfiniteLoop($context);
+    
+            $this->currentEnvironment = $previousEnvironment;
+    
+            return new VoidValue();
+        }
+    }
+
+    private function visitInnerFor(ForStmtContext $context){
+        $condition = $this->visit($context->expr(0));
+        $initialEnvironment = $this->currentEnvironment;
+
+        if (!($condition instanceof BoolValue)) {
+            $this->output .= $this->errorRepo->addSemantic(
+                "Condition in 'for' statement must be a boolean",
+                $context->expr(0)->getStart()->getLine(), $context->expr(0)->getStart()->getCharPositionInLine() + 1
+            );
+            return;
+        }
+
+        try {
+            while ($condition->value) {
+                $this->visit($context->inst());
+                $this->visit($context->expr(1));
+                $condition = $this->visit($context->expr(0));
+            }
+        }
+        catch (BreakException $e) {
+            $this->currentEnvironment = $initialEnvironment;
+        }
+        catch (ContinueException $e) {
+            $this->currentEnvironment = $initialEnvironment;
+            $this->visit($context->expr(1));
+            $this->visitInnerFor($context);
+        }
+    }
+
+    private function visitInnerWhile(ForStmtContext $context){
+        $condition = $this->visit($context->forInit());
+        $initialEnvironment = $this->currentEnvironment;
+
+        if (!($condition instanceof BoolValue)) {
+            $this->output .= $this->errorRepo->addSemantic(
+                "Condition in for statement must be a boolean",
+                $context->forInit()->getStart()->getLine(), $context->forInit()->getStart()->getCharPositionInLine() + 1
+            );
+            return;
+        }
+
+        try{
+            while ($condition->value) {
+                foreach ($context->inst() as $inst) {
+                    $this->visit($inst);
+                }
+                $condition = $this->visit($context->forInit());
+            }
+        }
+        catch (BreakException $e) {
+            $this->currentEnvironment = $initialEnvironment;
+        }
+        catch (ContinueException $e) {
+            $this->currentEnvironment = $initialEnvironment;
+            $this->visitInnerWhile($context);
+        }
+    }
+
+    private function visitInnerInfiniteLoop(ForStmtContext $context){
+        $initialEnvironment = $this->currentEnvironment;
+        try {
+            while (true) {
+                foreach ($context->inst() as $inst) {
+                    $this->visit($inst);
+                }
+            }
+        } catch (BreakException $e) {
+            $this->currentEnvironment = $initialEnvironment;
+        } catch (ContinueException $e) {
+            $this->currentEnvironment = $initialEnvironment;
+            $this->visitInnerInfiniteLoop($context);
+        }
     }
 
     public function visitReturnStmt(ReturnStmtContext $context) {
@@ -305,14 +443,14 @@ class InterpreterVisitor extends GolampiBaseVisitor
             }
         }
 
-        return new ReturnException($values);
+        throw new ReturnException($values);
     }
 
     public function visitContinueStmt(ContinueStmtContext $context) {
-        return new ContinueException();
+        throw new ContinueException("Continue statement used outside of loop", $context->getStart()->getLine(), ($context->getStart()->getCharPositionInLine() + 1));
     }
 
     public function visitBreakStmt(BreakStmtContext $context) {
-        return new BreakException();
+        throw new BreakException("Break statement used outside of loop", $context->getStart()->getLine(), ($context->getStart()->getCharPositionInLine() + 1));
     }
 }

@@ -28,7 +28,7 @@ stmt            : expr                                                  # ExprSt
                 | '{' inst* '}'                                         # BlockStmt
                 | 'if' expr stmt ('else' stmt)?                         # IfStmt
                 | 'switch' expr '{' case* 'default' ':' inst* '}'       # SwitchStmt
-                | 'for' (forInit)? (';' expr)? (';' expr)?  stmt        # ForStmt
+                | 'for' (forInit)? (';' expr)? (';' expr)?  inst*       # ForStmt
                 | 'continue'    					# ContinueStmt
                 | 'break'    						# BreakStmt
                 | 'return' expList?    		                        # ReturnStmt

@@ -46,8 +46,7 @@ class ForeignFunction implements Invocable
 					$expectedType = $this->getType($type);
 
 					if ($expectedType !== null && $args[$i]::class !== $expectedType) {
-						$visitor->errorRepo->addSemantic(
-							"Type mismatch for parameter " . ($i + 1) . ": expected $type, got " . $this->resolveType($args[$i]::class),
+					$visitor->output .= $visitor->errorRepo->addSemantic(
 							$context->expr($i)->start->getLine(), $context->expr($i)->start->getCharPositionInLine() + 1
 						);
 						return new VoidValue();
@@ -60,8 +59,7 @@ class ForeignFunction implements Invocable
 				
 				if (!($param instanceof ValueParamContext) && !($param instanceof RefParamContext)) {
 					continue;
-				}
-					
+				}	
 			}
 		}
 
@@ -73,7 +71,6 @@ class ForeignFunction implements Invocable
 			if (count($e->values) > 0) {
 				return $e->values[0];
 			}
-
 			return new VoidValue();
 		} finally {
 			$visitor->currentEnvironment = $beforeCallEnv;
