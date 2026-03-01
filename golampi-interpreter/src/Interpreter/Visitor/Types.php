@@ -60,6 +60,10 @@ readonly class RuneConstValue extends RuneValue implements ConstWrapper {
     }
 }
 
+readonly class MultipleReturnValue extends ValueWrapper {
+    public function __construct(public array $value) {}
+}
+
 readonly class NilValue extends ValueWrapper {
     public function __construct() {}
 }

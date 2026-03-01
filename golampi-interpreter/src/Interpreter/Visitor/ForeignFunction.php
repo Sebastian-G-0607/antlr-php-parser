@@ -46,7 +46,7 @@ class ForeignFunction implements Invocable
 					$expectedType = $this->getType($type);
 
 					if ($expectedType !== null && $args[$i]::class !== $expectedType) {
-					$visitor->output .= $visitor->errorRepo->addSemantic(
+						$visitor->output .= $visitor->errorRepo->addSemantic("Type mismatch for parameter " . ($i + 1) . ": expected $type",
 							$context->expr($i)->start->getLine(), $context->expr($i)->start->getCharPositionInLine() + 1
 						);
 						return new VoidValue();
@@ -68,8 +68,8 @@ class ForeignFunction implements Invocable
 				$visitor->visit($inst);
 			}
 		} catch (ReturnException $e) {
-			if (count($e->values) > 0) {
-				return $e->values[0];
+			if (($e->values !== null) && (count($e->values) > 0)) {
+				return new MultipleReturnValue($e->values);
 			}
 			return new VoidValue();
 		} finally {

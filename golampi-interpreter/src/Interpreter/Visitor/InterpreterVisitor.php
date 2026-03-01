@@ -204,16 +204,27 @@ class InterpreterVisitor extends GolampiBaseVisitor
         return null;
     }
 
-    public function visitShortVarDcl(ShortVarDclContext $ctx) {
+    public function visitShortVarDcl(ShortVarDclContext $ctx): ValueWrapper {
         if (count($ctx->ID()) === 1){
             $name = $ctx->ID(0)->getText();
             $token = $ctx->ID(0)->getSymbol();
     
             if ($ctx->expr() !== null) {
-                $value = $this->visit($ctx->expr(0));
+                $exp = $this->visit($ctx->expr(0));
+
+                if ($exp instanceof MultipleReturnValue) {
+                    if (count($exp->value) > 1) {
+                        $this->output .= $this->errorRepo->addSemantic(
+                            "Number of variables and expressions do not match",
+                            $token->getLine(), $token->getCharPositionInLine() + 1
+                        );
+                        return new VoidValue();
+                    }
+                    $exp = $exp->value[0];
+                }
 
                 try {
-                    $this->currentEnvironment->declareVariable($name, $value, $token);
+                    $this->currentEnvironment->declareVariable($name, $exp, $token);
                 } catch (SemanticError $e) {
                     $this->output .= $this->errorRepo->addSemantic(
                         "Variable '$name' already declared",
@@ -227,24 +238,36 @@ class InterpreterVisitor extends GolampiBaseVisitor
                 );
             }
     
-            return null;
+            return new VoidValue();
         }
+        // else if ()
         else {
             $ids  = $ctx->ID();
-            $exprs = $ctx->expr();
+            $exprs = [];
+
+            foreach($ctx->expr() as $expr) {
+                $value = $this->visit($expr);
+                if ($value instanceof MultipleReturnValue) {
+                    foreach ($value->value as $v) {
+                        array_push($exprs, $v);
+                    }
+                    continue;
+                }
+                array_push($exprs, $value);
+            }
 
             if (count($ids) !== count($exprs)) {
                 $this->output .= $this->errorRepo->addSemantic(
                     "Number of variables and expressions do not match",
                     $ids[0]->getSymbol()->getLine(), $ids[0]->getSymbol()->getCharPositionInLine() + 1
                 );
-                return null;
+                return new VoidValue();
             }
 
             for ($i = 0; $i < count($ids); $i++) {
                 $name  = $ids[$i]->getText();
                 $token = $ids[$i]->getSymbol();
-                $value = $this->visit($exprs[$i]);
+                $value = $exprs[$i];
 
                 try {
                     $this->currentEnvironment->declareVariable($name, $value, $token);
@@ -255,6 +278,7 @@ class InterpreterVisitor extends GolampiBaseVisitor
                     );
                 }
             }
+            return new VoidValue();
         }
     }
 
@@ -434,7 +458,6 @@ class InterpreterVisitor extends GolampiBaseVisitor
     }
 
     public function visitReturnStmt(ReturnStmtContext $context) {
-        $value = new VoidValue();
         $values = [];
 
         if ($context->expList() !== null) {

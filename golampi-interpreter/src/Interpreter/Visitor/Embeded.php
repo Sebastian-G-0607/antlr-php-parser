@@ -29,7 +29,8 @@ class FmtPrint implements Invocable
 
         $output = "";
 
-        foreach ($args as $arg) {
+        for ($i = 0; $i < count($args); $i++) {
+            $arg = $args[$i];
             if ($arg instanceof IntValue) {
                 $output .= (string)$arg->value;
             } elseif ($arg instanceof FloatValue) {
@@ -37,18 +38,23 @@ class FmtPrint implements Invocable
             } elseif ($arg instanceof StringValue) {
                 $output .= $arg->value;
             } elseif ($arg instanceof BoolValue) {
-                $output .= $arg->value ? 'true' : 'false';
+               $output .= $arg->value ? 'true' : 'false';
             } elseif ($arg instanceof RuneValue) {
                 $output .= $arg->value;
             } elseif ($arg instanceof VoidValue) {
-                throw new \Exception("fmtPrintln: cannot print a void value");
+                $visitor->output .= $visitor->errorRepo->addSemantic("fmtPrintln: cannot print void value",
+                    $context->expr($i)->start->getLine(), $context->expr($i)->start->getCharPositionInLine() + 1
+                );
             } elseif ($arg instanceof FunctionValue) {
-                throw new \Exception("fmtPrintln: cannot print a function value '{$arg->name}'");
-            } else if ($arg instanceof NilValue) {
+                $output .= $visitor->errorRepo->addSemantic("fmtPrintln: cannot print a function value '{$arg->name}'",
+                    $context->expr($i)->start->getLine(), $context->expr($i)->start->getCharPositionInLine() + 1
+                );
+            } elseif ($arg instanceof NilValue) {
                 $output .= "nil";
-            } 
-            else {
-                throw new \Exception("fmtPrintln: unsupported value type " . get_class($arg));
+            } else {
+                $visitor->output .= $visitor->errorRepo->addSemantic("fmtPrintln: unsupported value type " . get_class($arg),
+                    $context->expr($i)->start->getLine(), $context->expr($i)->start->getCharPositionInLine() + 1
+                );
             }
             $output .= " ";
         }
