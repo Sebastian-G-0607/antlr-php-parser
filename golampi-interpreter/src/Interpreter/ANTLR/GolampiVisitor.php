@@ -197,24 +197,13 @@ interface GolampiVisitor extends ParseTreeVisitor
 	public function visitForInit(Context\ForInitContext $context);
 
 	/**
-	 * Visit a parse tree produced by the `CaseAlt` labeled alternative
-	 * in {@see GolampiParser::case()}.
+	 * Visit a parse tree produced by {@see GolampiParser::case()}.
 	 *
-	 * @param Context\CaseAltContext $context The parse tree.
-	 *
-	 * @return mixed The visitor result.
-	 */
-	public function visitCaseAlt(Context\CaseAltContext $context);
-
-	/**
-	 * Visit a parse tree produced by the `Default` labeled alternative
-	 * in {@see GolampiParser::case()}.
-	 *
-	 * @param Context\DefaultContext $context The parse tree.
+	 * @param Context\CaseContext $context The parse tree.
 	 *
 	 * @return mixed The visitor result.
 	 */
-	public function visitDefault(Context\DefaultContext $context);
+	public function visitCase(Context\CaseContext $context);
 
 	/**
 	 * Visit a parse tree produced by the `Callee` labeled alternative
@@ -375,6 +364,16 @@ interface GolampiVisitor extends ParseTreeVisitor
 	 * @return mixed The visitor result.
 	 */
 	public function visitEquality(Context\EqualityContext $context);
+
+	/**
+	 * Visit a parse tree produced by the `Rune` labeled alternative
+	 * in {@see GolampiParser::expr()}.
+	 *
+	 * @param Context\RuneContext $context The parse tree.
+	 *
+	 * @return mixed The visitor result.
+	 */
+	public function visitRune(Context\RuneContext $context);
 
 	/**
 	 * Visit a parse tree produced by the `FuncCall` labeled alternative

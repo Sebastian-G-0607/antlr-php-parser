@@ -5,10 +5,17 @@ use Context\VarDclContext;
 use Context\ShortVarDclContext;
 use Context\BlockStmtContext;
 use Context\ConstDclContext;
+use Context\IfStmtContext;
+use Context\SwitchStmtContext;
+use Context\ForStmtContext;
+use Context\ContinueStmtContext;
+use Context\ReturnStmtContext;
+use Context\BreakStmtContext;
 
 class InterpreterVisitor extends GolampiBaseVisitor
 {
     use ExpresionesHandler;
+    use TypeHelpers;
     public string $output;
     public array $functions = [];
     public Environment $currentEnvironment;
@@ -18,42 +25,6 @@ class InterpreterVisitor extends GolampiBaseVisitor
         $this->functions = $functions;
         $this->output = "";
         Embeded::Generate($this->currentEnvironment);
-    }
-
-    public function defaultValue(string $type): ValueWrapper
-    {
-        return match ($type) {
-            "int" => new IntValue(0),
-            "float" => new FloatValue(0.0),
-            "string" => new StringValue(""),
-            "bool" => new BoolValue(false),
-            "rune" => new RuneValue("\0"),
-            default => throw new \InvalidArgumentException("Unknown type: $type"),
-        };
-    }
-
-    public function constValue(string $type, $value): ValueWrapper
-    {
-        return match ($type) {
-            "int" => new IntConstValue($value),
-            "float" => new FloatConstValue($value),
-            "string" => new StringConstValue($value),
-            "bool" => new BoolConstValue($value),
-            "rune" => new RuneConstValue($value),
-            default => throw new \InvalidArgumentException("Unknown type: $type"),
-        };
-    }
-
-    public function getType(string $type): string
-    {
-        return match ($type) {
-            "int" => IntValue::class,
-            "float" => FloatValue::class,
-            "string" => StringValue::class,
-            "bool" => BoolValue::class,
-            "rune" => RuneValue::class,
-            default => throw new \InvalidArgumentException("Unknown type: $type"),
-        };
     }
 
     // ejecutar main
@@ -75,14 +46,12 @@ class InterpreterVisitor extends GolampiBaseVisitor
         }
     }
 
-
-
     public function visitArrayAccess(ArrayAccessContext $context)
     {
 
     }
 
-    public function visitBlockStmt(BlockStmtContext $context)
+    public function visitBlockStmt(BlockStmtContext $context): ValueWrapper
     {
         $newEnvironment = new Environment($this->currentEnvironment);
         $previousEnvironment = $this->currentEnvironment;
@@ -93,6 +62,7 @@ class InterpreterVisitor extends GolampiBaseVisitor
         }
 
         $this->currentEnvironment = $previousEnvironment;
+        return new VoidValue();
     }
 
     public function visitVarDcl(VarDclContext $ctx): mixed
@@ -272,5 +242,77 @@ class InterpreterVisitor extends GolampiBaseVisitor
                 }
             }
         }
+    }
+
+    public function visitIfStmt(IfStmtContext $context): ValueWrapper {
+        $condition = $this->visit($context->expr());
+
+        if (!($condition instanceof BoolValue)) {
+            $this->errorRepo->addSemantic(
+                "Condition in 'if' statement must be a boolean",
+                $context->expr()->getStart()->getLine(), $context->expr()->getStart()->getCharPositionInLine() + 1
+            );
+            return new VoidValue();
+        }
+
+        if ($condition->value) {
+            $this->visit($context->stmt(0));
+        } elseif (count($context->stmt()) > 1) {
+            $this->visit($context->stmt(1));
+        }
+
+        return new VoidValue();
+    }
+
+    public function visitSwitchStmt(SwitchStmtContext $context): ValueWrapper{
+        $expr = $this->visit($context->expr());
+
+        foreach ($context->case() as $case) {
+            foreach ($case->expr() as $caseExpr) {
+                $caseValue = $this->visit($caseExpr);
+
+                if ($caseValue->value === $expr->value) {
+                    foreach ($case->inst() as $inst) {
+                        $this->visit($inst);
+                    }
+
+                    // quitar si es obligatorio el uso de break
+                    return new VoidValue();
+                }
+            }
+        }
+
+        if ($context->inst() !== null) {
+            foreach ($context->inst() as $inst) {
+                $this->visit($inst);
+            }
+        }
+
+        return new VoidValue();
+    }
+
+    public function visitForStmt(ForStmtContext $context){
+
+    }
+
+    public function visitReturnStmt(ReturnStmtContext $context) {
+        $value = new VoidValue();
+        $values = [];
+
+        if ($context->expList() !== null) {
+            foreach ($context->expList()->expr() as $expr) {
+                array_push($values, $this->visit($expr));
+            }
+        }
+
+        return new ReturnException($values);
+    }
+
+    public function visitContinueStmt(ContinueStmtContext $context) {
+        return new ContinueException();
+    }
+
+    public function visitBreakStmt(BreakStmtContext $context) {
+        return new BreakException();
     }
 }

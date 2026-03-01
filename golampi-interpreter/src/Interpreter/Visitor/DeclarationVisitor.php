@@ -4,10 +4,12 @@ use Context\FuncDclContext;
 use Context\StartContext;
 use Context\VarDclContext;
 use Context\ConstDclContext;
+use ForeignFunction;
 
 class DeclarationVisitor extends GolampiBaseVisitor
 {
     use ExpresionesHandler;
+    use TypeHelpers;
     public array $functions = [];
     public Environment $currentEnvironment;
 
@@ -15,42 +17,6 @@ class DeclarationVisitor extends GolampiBaseVisitor
         public ErrorsTable $errorRepo
     ) {
         $this->currentEnvironment = new Environment();
-    }
-
-    public function defaultValue(string $type): ValueWrapper
-    {
-        return match ($type) {
-            "int" => new IntValue(0),
-            "float" => new FloatValue(0.0),
-            "string" => new StringValue(""),
-            "bool" => new BoolValue(false),
-            "rune" => new RuneValue("\0"),
-            default => throw new \InvalidArgumentException("Unknown type: $type"),
-        };
-    }
-
-    public function constValue(string $type, $value): ValueWrapper
-    {
-        return match ($type) {
-            "int" => new IntConstValue($value),
-            "float" => new FloatConstValue($value),
-            "string" => new StringConstValue($value),
-            "bool" => new BoolConstValue($value),
-            "rune" => new RuneConstValue($value),
-            default => throw new \InvalidArgumentException("Unknown type: $type"),
-        };
-    }
-
-    public function getType(string $type): string
-    {
-        return match ($type) {
-            "int" => IntValue::class,
-            "float" => FloatValue::class,
-            "string" => StringValue::class,
-            "bool" => BoolValue::class,
-            "rune" => RuneValue::class,
-            default => throw new \InvalidArgumentException("Unknown type: $type"),
-        };
     }
 
     public function visitStart(StartContext $ctx)
@@ -208,6 +174,26 @@ class DeclarationVisitor extends GolampiBaseVisitor
 
         $this->functions[$name] = $ctx;
 
+        if ($name !== "main" && $ctx !== null){
+            $foreignFunction = new ForeignFunction($ctx, $this->currentEnvironment);
+        
+            $this->currentEnvironment->declareVariable($ctx->ID()->getText(), new FunctionValue($foreignFunction, $ctx->ID()->getSymbol()), $ctx->start);
+
+            $this->functions[$ctx->ID()->getText()] = $ctx;
+
+            return null;
+        }
+
         return null;
     }
 }
+
+/*
+$foreignFunction = new ForeignFunction($ctx, $this->currentEnvironment);
+        
+$this->currentEnvironment->declareVariable($ctx->ID()->getText(), new FunctionValue($foreignFunction, $ctx->ID()->getSymbol()), $ctx->start);
+
+$this->functions[$ctx->ID()->getText()] = $ctx;
+
+return null;
+*/

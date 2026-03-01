@@ -27,7 +27,7 @@ returnTypeList  : type (',' type)*
 stmt            : expr                                                  # ExprStmt
                 | '{' inst* '}'                                         # BlockStmt
                 | 'if' expr stmt ('else' stmt)?                         # IfStmt
-                | 'switch' expr '{' case* '}'                           # SwitchStmt
+                | 'switch' expr '{' case* 'default' ':' inst* '}'       # SwitchStmt
                 | 'for' (forInit)? (';' expr)? (';' expr)?  stmt        # ForStmt
                 | 'continue'    					# ContinueStmt
                 | 'break'    						# BreakStmt
@@ -37,8 +37,7 @@ stmt            : expr                                                  # ExprSt
 forInit : decl | expr
         ;
 
-case    : 'case' expr (',' expr)* ':' stmt      # CaseAlt
-        | 'default' ':' stmt                    # Default
+case    : 'case' expr (',' expr)* ':' inst*
         ;
 
 expr    : '-' expr                              # Negate
@@ -55,6 +54,7 @@ expr    : '-' expr                              # Negate
         | FLOAT                                 # Float
         | BOOL                                  # Bool
         | STRING                                # String
+        | RUNE                                  # Rune
         | ID                                    # Id
         | type? '{' expList? '}'                # ArrayLiteralExpr
         ;
@@ -84,6 +84,9 @@ type    : primitive                             # PrimitiveType
         | ('[' expr ']')+ primitive             # ArrayTypeAlt
         ;
 
+BOOL    : 'true' | 'false'
+        ;
+
 ID      : [a-zA-Z_][a-zA-Z0-9_]*
         ;
 
@@ -93,10 +96,10 @@ INT     : [0-9]+
 FLOAT   : [0-9]+ '.' [0-9]+
         ;
 
-BOOL    : 'true' | 'false'
+STRING  : '"' ( '\\' . | ~["\\] )* '"'
         ;
 
-STRING  : '"' ( '\\' . | ~["\\] )* '"'
+RUNE    : '\'' ( '\\' . | ~['\\] ) '\''
         ;
 
 WS      : [ \t\r\n]+ -> skip

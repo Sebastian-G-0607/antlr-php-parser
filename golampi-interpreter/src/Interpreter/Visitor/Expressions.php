@@ -13,6 +13,7 @@ use Context\IntContext;
 use Context\FloatContext;
 use Context\BoolContext;
 use Context\StringContext;
+use Context\RuneContext;
 use Context\IdContext;
 use Context\CalleeContext;
 use Context\ExpListContext;
@@ -49,6 +50,13 @@ trait ExpresionesHandler
         return new StringValue($inner);
     }
 
+    public function visitRune(RuneContext $context): ValueWrapper
+    {
+        // quitar las comillas simples
+        $raw = $context->Rune()->getText();
+        $inner = substr($raw, 1, -1);
+        return new RuneValue($inner);
+    }
     public function visitId(IdContext $context): ValueWrapper
     {
         $name = $context->ID()->getText();
@@ -105,8 +113,14 @@ trait ExpresionesHandler
             }
         }
         // TODO: validar tipos de argumentos
+        // try {
+
+        // }
+        // catch () {
             
-        return $invocable->invoke($arguments, $this);
+        // }
+            
+        return $invocable->invoke($arguments, $this, $context);
     }
 
     public function visitFuncCall(FuncCallContext $context)
@@ -484,6 +498,7 @@ trait ExpresionesHandler
     public function visitAssign(AssignContext $context): ValueWrapper
     {
         $leftExpr = $this->visit($context->expr(0));
+
         if ($leftExpr instanceof ConstWrapper) {
             $this->errorRepo->addSemantic("Cannot assign a constant value", $context->getStart()->getLine(), $context->getStart()->getCharPositionInLine() + 1);
             return new NilValue();
@@ -492,13 +507,13 @@ trait ExpresionesHandler
         $right    = $this->visit($context->expr(1));
 
         // El lado izquierdo debe ser un identificador
-        if (!($leftExpr instanceof IdContext)) {
+        if (!($context->expr(0) instanceof IdContext)) {
             $token = $context->getStart();
             $this->errorRepo->addSemantic("Invalid assignment target", $token->getLine(), $token->getCharPositionInLine() + 1);
             return new NilValue();
         }
 
-        $name  = $leftExpr->ID()->getText();
+        $name  = $context->expr(0)->getText();
         $token = $context->expr(1)->getStart();
 
         // comprobar que sean del mismo tipo el valor nuevo con el valor actual
