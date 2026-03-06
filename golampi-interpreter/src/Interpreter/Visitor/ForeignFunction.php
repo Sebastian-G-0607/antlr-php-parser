@@ -17,6 +17,11 @@ class ForeignFunction implements Invocable
 		$this->closure = $closure;
 	}
 
+	public function getNode(): FuncDclContext
+	{
+		return $this->node;
+	}
+
 	public function arity(): int
 	{
 		$paramList = $this->node->paramList();
@@ -31,7 +36,7 @@ class ForeignFunction implements Invocable
 	public function invoke(array $args, InterpreterVisitor $visitor, ?ExpListContext $context = null): ValueWrapper
 	{
 		$newEnv = new Environment($this->closure);
-		$beforeCallEnv = $visitor->currentEnvironment;
+		$beforeCallEnv = $this->closure;
 		$visitor->currentEnvironment = $newEnv;
 
 		$paramList = $this->node->paramList();
@@ -54,11 +59,30 @@ class ForeignFunction implements Invocable
 					}
 
 					$paramName = $param->ID()->getText();
+					$newEnv->declareVariable($paramName, clone $args[$i]);
+				}
+
+				else if ($param instanceof RefParamContext) {					
+					$type = $param->type()->getText();
+					$expectedType = $this->getType($type);
+
+					if ($expectedType !== null && $args[$i]::class !== $expectedType) {
+						$visitor->output .= $visitor->errorRepo->addSemantic("Type mismatch for parameter " . ($i + 1) . ": expected $type",
+							$context->expr($i)->start->getLine(), $context->expr($i)->start->getCharPositionInLine() + 1
+						);
+						return new VoidValue();
+
+					}
+
+					$paramName = $param->ID()->getText();
 					$newEnv->declareVariable($paramName, $args[$i]);
 				}
 				
 				if (!($param instanceof ValueParamContext) && !($param instanceof RefParamContext)) {
-					continue;
+					$visitor->output .= $visitor->errorRepo->addSemantic("Invalid parameter type",
+						$param->start->getLine(), $param->start->getCharPositionInLine() + 1
+					);
+					return new NilValue();
 				}	
 			}
 		}
@@ -69,9 +93,28 @@ class ForeignFunction implements Invocable
 			}
 		} catch (ReturnException $e) {
 			if (($e->values !== null) && (count($e->values) > 0)) {
+				// comprobación de tipos
+				foreach($e->values as $index => $value) {
+					try{
+						$tipo = $this->resolveType($value::class);
+					}
+					catch (\InvalidArgumentException $ex) {
+						throw $ex;
+					}
+					if ($tipo !== null && $this->node->returnTypeList() !== null) {
+						$returnType = $this->node->returnTypeList()->type($index)->getText();
+						if ($returnType !== null && $returnType !== $tipo) {
+							$visitor->output .= $visitor->errorRepo->addSemantic("Type mismatch in return value: expected " . $returnType,
+								$context->start->getLine(), $context->start->getCharPositionInLine() + 1
+							);
+							return new NilValue();
+						}
+					}
+				}
+
 				return new MultipleReturnValue($e->values);
 			}
-			return new VoidValue();
+			return new NilValue();
 		} finally {
 			$visitor->currentEnvironment = $beforeCallEnv;
 		}

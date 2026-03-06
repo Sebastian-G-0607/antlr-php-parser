@@ -18,6 +18,7 @@ use Context\IdContext;
 use Context\CalleeContext;
 use Context\ExpListContext;
 use Context\FuncCallContext;
+use Context\RefParamContext;
 
 trait ExpresionesHandler
 {
@@ -97,7 +98,7 @@ trait ExpresionesHandler
 
         if ($context !== null)
         {
-            foreach ($context->expr() as $expr) {
+            foreach ($context->expr() as $index => $expr) {
                 array_push($arguments, $this->visit($expr));
             }
         }
@@ -112,15 +113,15 @@ trait ExpresionesHandler
                 return new NilValue();
             }
         }
-        // TODO: validar tipos de argumentos
-        // try {
-
-        // }
-        // catch () {
             
-        // }
-            
-        return $invocable->invoke($arguments, $this, $context);
+        $returnValue = $invocable->invoke($arguments, $this, $context);
+        if ($returnValue === null) {
+            return new VoidValue();
+        }
+        if ($returnValue instanceof MultipleReturnValue and count($returnValue->value) == 1) {
+            return $returnValue->value[0];
+        }
+        return $returnValue;
     }
 
     public function visitFuncCall(FuncCallContext $context)

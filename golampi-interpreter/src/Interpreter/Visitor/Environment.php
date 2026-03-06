@@ -39,7 +39,7 @@ class Environment
     public function assignVariable(string $id, ValueWrapper $value, Token $token): ValueWrapper
     {
         if (array_key_exists($id, $this->variables)) {
-            $this->variables[$id] = $value;
+            $this->variables[$id]->value = $value->value;
             return $value;
         }
 

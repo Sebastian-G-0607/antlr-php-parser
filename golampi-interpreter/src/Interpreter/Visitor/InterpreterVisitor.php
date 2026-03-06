@@ -332,13 +332,14 @@ class InterpreterVisitor extends GolampiBaseVisitor
     public function visitForStmt(ForStmtContext $context){
         // caso 1: for init; condition; post { ... }
         if ($context->forInit() !== null && $context->expr(0) !== null && $context->expr(1) !== null) {
-            if (!($context->forInit()->expr()) instanceof AssignContext){
+            if ($context->forInit()->expr() === null && $context->forInit()->decl() === null) {
                 $this->output .= $this->errorRepo->addSemantic(
-                    "For loop initialization must be an assignment",
+                    "For loop initialization must be either a declaration or an expression",
                     $context->forInit()->getStart()->getLine(), $context->forInit()->getStart()->getCharPositionInLine() + 1
                 );
                 return new VoidValue();
             }
+            $this->visit($context->forInit());
             $previousEnvironment = $this->currentEnvironment;
             $this->currentEnvironment = new Environment($previousEnvironment);
     
@@ -397,7 +398,9 @@ class InterpreterVisitor extends GolampiBaseVisitor
 
         try {
             while ($condition->value) {
-                $this->visit($context->inst());
+                foreach ($context->inst() as $inst) {
+                    $this->visit($inst);
+                }
                 $this->visit($context->expr(1));
                 $condition = $this->visit($context->expr(0));
             }

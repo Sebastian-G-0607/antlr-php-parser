@@ -21,7 +21,8 @@ param           : ID type                                               # ValueP
                 | ID '*' type                                           # RefParam
                 ;
 
-returnTypeList  : type (',' type)*
+returnTypeList  : type                                                  # SingleReturn
+                | '(' type (',' type)* ')'                              # MultipleReturn
                 ;
 
 stmt            : expr                                                  # ExprStmt

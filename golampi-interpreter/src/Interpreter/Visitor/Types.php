@@ -1,49 +1,49 @@
 <?php
 
-abstract readonly class ValueWrapper {}
+abstract class ValueWrapper {}
 interface ConstWrapper {}
 
-readonly class IntValue extends ValueWrapper {
+class IntValue extends ValueWrapper {
     public function __construct(public int $value) {}
 }
 
-readonly class IntConstValue extends IntValue implements ConstWrapper {
+class IntConstValue extends IntValue implements ConstWrapper {
     public function __construct(int $value) {
         parent::__construct($value);
     }
 }
 
-readonly class FloatValue extends ValueWrapper {
+class FloatValue extends ValueWrapper {
     public function __construct(public float $value) {}
 }
 
-readonly class FloatConstValue extends FloatValue implements ConstWrapper {
+class FloatConstValue extends FloatValue implements ConstWrapper {
     public function __construct(float $value) {
         parent::__construct($value);
     }
 }
 
-readonly class StringValue extends ValueWrapper {
+class StringValue extends ValueWrapper {
     public function __construct(public string $value) {}
 }
 
-readonly class StringConstValue extends StringValue implements ConstWrapper {
+class StringConstValue extends StringValue implements ConstWrapper {
     public function __construct(string $value) {
         parent::__construct($value);
     }
 }
 
-readonly class BoolValue extends ValueWrapper {
+class BoolValue extends ValueWrapper {
     public function __construct(public bool $value) {}
 }
 
-readonly class BoolConstValue extends BoolValue implements ConstWrapper {
+class BoolConstValue extends BoolValue implements ConstWrapper {
     public function __construct(bool $value) {
         parent::__construct($value);
     }
 }
 
-readonly class RuneValue extends ValueWrapper {
+class RuneValue extends ValueWrapper {
     public string $value;
 
     public function __construct(string $value) {
@@ -54,24 +54,24 @@ readonly class RuneValue extends ValueWrapper {
     }
 }
 
-readonly class RuneConstValue extends RuneValue implements ConstWrapper {
+class RuneConstValue extends RuneValue implements ConstWrapper {
     public function __construct(string $value) {
         parent::__construct($value);
     }
 }
 
-readonly class MultipleReturnValue extends ValueWrapper {
+class MultipleReturnValue extends ValueWrapper {
     public function __construct(public array $value) {}
 }
 
-readonly class NilValue extends ValueWrapper {
+class NilValue extends ValueWrapper {
     public function __construct() {}
 }
 
-readonly class VoidValue extends ValueWrapper {
+class VoidValue extends ValueWrapper {
     public function __construct() {}
 }
 
-readonly class FunctionValue extends ValueWrapper {
+class FunctionValue extends ValueWrapper {
     public function __construct(public Invocable $invocable, public string $name) {}
 }
