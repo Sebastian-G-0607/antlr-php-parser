@@ -18,7 +18,10 @@ use Context\IdContext;
 use Context\CalleeContext;
 use Context\ExpListContext;
 use Context\FuncCallContext;
-use Context\RefParamContext;
+use Context\ArrayLiteralExprContext;
+use Context\ArrayTypeAltContext;
+use Context\ArrayAccessContext;
+use LanguageArray;
 
 trait ExpresionesHandler
 {
@@ -86,7 +89,33 @@ trait ExpresionesHandler
                 }
                 $callee = $this->invokeFuncCall($callee->invocable, $call->expList());
             }
-            // else if ($call instanceof ArrayAccessContext) {}
+            else if ($call instanceof ArrayAccessContext) {
+                if ($callee instanceof InstanceValue){
+                    $instance = $callee->instance;
+                    $index = $this->visit($call->expr());
+
+                    if ($index instanceof IntValue)
+                    {
+                        $callee = $instance->Get((string)$index->value);
+                    }
+                    else
+                    {
+                        $this->output .= $this->errorRepo->addSemantic(
+                            "Array index must be an integer",
+                            $call->getStart()->getLine(), $call->getStart()->getCharPositionInLine() + 1
+                        );
+                    }
+
+                }
+                else {
+                    $token = $context->getStart();
+                    $this->output .= $this->errorRepo->addSemantic(
+                        "Cannot index a non-array value: " . get_class($callee),
+                        $token->getLine(), $token->getCharPositionInLine() + 1
+                    );
+                    return new NilValue();
+                }
+            }
         }
 
         return $callee;
@@ -136,7 +165,93 @@ trait ExpresionesHandler
         return [];
     }
 
-    // ── Paréntesis ─────────────────────────────────────────────
+    public function visitArrayLiteralExpr(ArrayLiteralExprContext $context): ValueWrapper{
+        $indexes = [];
+        if ($context->type() !== null && $context->type() instanceof ArrayTypeAltContext) {
+            $arrayTypeCtx = $context->type();
+
+            foreach($arrayTypeCtx->expr() as $expr) {
+                $index = $this->visit($expr);
+                if (!($index instanceof IntValue)) {
+                    $token = $arrayTypeCtx->getStart();
+                    $this->output .= $this->errorRepo->addSemantic(
+                        "Array size must be an integer",
+                        $token->getLine(), $token->getCharPositionInLine() + 1
+                    );
+                    return new NilValue();
+                }
+                array_push($indexes, $index->value);
+            }
+            return $this->getArray($context, $indexes, $arrayTypeCtx->primitive()->getText());
+        }
+        $this->output .= $this->errorRepo->addSemantic(
+            "Array type is required for array literals",
+             $context->getStart()->getLine(), $context->getStart()->getCharPositionInLine() + 1
+        );
+        return new NilValue();
+    }
+
+    public function getArray(ArrayLiteralExprContext $context, array $indexes, string $type): ValueWrapper
+    {
+        // obtener la clase del arreglo
+        $arrayType = $this->getType($type);
+
+        // caso base: solo hay un índice
+        if (count($indexes) === 1)
+        {
+            if ($indexes[0] === count($context->expList()->expr()))
+            {
+                $args = [];
+                for ($i = 0; $i < $indexes[0]; $i++) {
+                    $value = $this->visit($context->expList()->expr($i));
+                    if (!($value instanceof $arrayType)) {
+                        $token = $context->expList()->expr($i)->getStart();
+                        $this->output .= $this->errorRepo->addSemantic(
+                            "Expected type $type, got " . $this->resolveType(get_class($value)),
+                            $token->getLine(), $token->getCharPositionInLine() + 1
+                        );
+                        return new NilValue;
+                    }
+                    array_push($args, $value);
+                }
+                $arrayClass = new LanguageArray();
+                $arrayClass->SetType($context->type()->getText());
+                $instanceValue = $arrayClass->invoke($args, $this);
+                return $instanceValue;
+            }
+            else
+            {
+                $token = $context->getStart();
+                $this->output .= $this->errorRepo->addSemantic(
+                    "Expected " . $indexes[0] . " elements, got " . count($context->expList()->expr()),
+                    $token->getLine(), $token->getCharPositionInLine() + 1
+                );
+                return new NilValue();
+            }
+        }
+
+        // caso recursivo: hay más de un índice, se debe construir el arreglo multidimensional
+        else
+        {
+            // contar que los hijos sea igual al valor del primer índice
+            if ($indexes[0] !== count($context->expList()->expr())) {
+                $token = $context->getStart();
+                $this->output .= $this->errorRepo->addSemantic(
+                    "Expected " . $indexes[0] . " elements, got " . count($context->expList()->expr()),
+                    $token->getLine(), $token->getCharPositionInLine() + 1
+                );
+                return new NilValue();
+            }
+            $args = [];
+            for ($i = 0; $i < $indexes[0]; $i++) {
+                $value = $this->getArray($context->expList()->expr($i), array_slice($indexes, 1), $type);
+                array_push($args, $value); 
+            }
+            $arrayClass = new LanguageArray();
+            $instanceValue = $arrayClass->invoke($args, $this);
+            return $instanceValue;
+        }
+    }
 
     public function visitParens(ParensContext $context): ValueWrapper
     {

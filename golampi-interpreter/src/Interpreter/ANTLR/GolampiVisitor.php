@@ -99,13 +99,24 @@ interface GolampiVisitor extends ParseTreeVisitor
 	public function visitRefParam(Context\RefParamContext $context);
 
 	/**
-	 * Visit a parse tree produced by {@see GolampiParser::returnTypeList()}.
+	 * Visit a parse tree produced by the `SingleReturn` labeled alternative
+	 * in {@see GolampiParser::returnTypeList()}.
 	 *
-	 * @param Context\ReturnTypeListContext $context The parse tree.
+	 * @param Context\SingleReturnContext $context The parse tree.
 	 *
 	 * @return mixed The visitor result.
 	 */
-	public function visitReturnTypeList(Context\ReturnTypeListContext $context);
+	public function visitSingleReturn(Context\SingleReturnContext $context);
+
+	/**
+	 * Visit a parse tree produced by the `MultipleReturn` labeled alternative
+	 * in {@see GolampiParser::returnTypeList()}.
+	 *
+	 * @param Context\MultipleReturnContext $context The parse tree.
+	 *
+	 * @return mixed The visitor result.
+	 */
+	public function visitMultipleReturn(Context\MultipleReturnContext $context);
 
 	/**
 	 * Visit a parse tree produced by the `ExprStmt` labeled alternative

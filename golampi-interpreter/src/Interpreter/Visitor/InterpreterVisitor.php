@@ -1,6 +1,7 @@
 <?php
 
 use Context\ArrayAccessContext;
+use Context\ArrayTypeAltContext;
 use Context\AssignContext;
 use Context\DeclContext;
 use Context\ExprContext;
@@ -14,6 +15,7 @@ use Context\ForStmtContext;
 use Context\ContinueStmtContext;
 use Context\ReturnStmtContext;
 use Context\BreakStmtContext;
+use Context\ArrayLiteralExprContext;
 use Slim\Psr7\Message;
 
 class InterpreterVisitor extends GolampiBaseVisitor
@@ -86,20 +88,92 @@ class InterpreterVisitor extends GolampiBaseVisitor
             $token = $ctx->ID(0)->getSymbol();
     
             if ($ctx->expr() !== null) {
-                // se obtiene el tipo declarado
-                $type = $ctx->type()->getText();
-                $languageType = $this->getType($type);
-
-                // se obtiene el valor de la expresión
-                $value = $this->visit($ctx->expr(0));
-
-                // se verifica que el tipo del valor coincida con el tipo declarado
-                if (!($value instanceof $languageType)) {
+                // comprobar que solo viene una expresión
+                if (count($ctx->expr()) !== 1) {
                     $this->output .= $this->errorRepo->addSemantic(
-                        "Type mismatch: expected $type",
-                        $token->getLine(), $token->getCharPositionInLine() + 1
+                        "Only one expression allowed in variable declaration",
+                        $ctx->getStart()->getLine(), $ctx->getStart()->getCharPositionInLine() + 1
                     );
                     return null;
+                }
+                // se comprueba si el tipo es arreglo
+                if ($ctx->type() instanceof ArrayTypeAltContext) {
+                    // se comprueba que vengan las misma dimensiones en el tipo declarado y el literal de arreglo
+                    $arrayTypeCtx = $ctx->type();
+                    $indexes = [];
+                    foreach ($arrayTypeCtx->expr() as $indexExpr) {
+                        $indexValue = $this->visit($indexExpr);
+                        if (!($indexValue instanceof IntValue)) {
+                            $this->output .= $this->errorRepo->addSemantic(
+                                "Array size must be an integer",
+                                $indexExpr->getStart()->getLine(), $indexExpr->getStart()->getCharPositionInLine() + 1
+                            );
+                            return null;
+                        }
+                        array_push($indexes, $indexValue->value);
+                    }
+
+                    if (!($ctx->expr(0) instanceof ArrayLiteralExprContext)) {
+                        $this->output .= $this->errorRepo->addSemantic(
+                            "Expected array literal",
+                            $ctx->getStart()->getLine(), $ctx->getStart()->getCharPositionInLine() + 1
+                        );
+                        return null;
+                    }
+
+                    /** @var ArrayLiteralExprContext $arrayLiteralCtx */
+                    $arrayIndexes = [];
+                    $arrayLiteralCtx = $ctx->expr(0);
+                    if ($arrayLiteralCtx->type() !== null) {
+                        foreach ($arrayLiteralCtx->type()->expr() as $expr) {
+                            $value = $this->visit($expr);
+                            if (!($value instanceof IntValue)) {
+                                $this->output .= $this->errorRepo->addSemantic(
+                                    "Array size must be an integer",
+                                    $expr->getStart()->getLine(), $expr->getStart()->getCharPositionInLine() + 1
+                                );
+                                return null;
+                            }
+                            array_push($arrayIndexes, $value->value);
+                        }
+                    }
+                    if (count($indexes) !== count($arrayIndexes)) {
+                        $this->output .= $this->errorRepo->addSemantic(
+                            "Array size in type declaration does not match array literal",
+                            $ctx->getStart()->getLine(), $ctx->getStart()->getCharPositionInLine() + 1
+                        );
+                        return null;
+                    }
+
+                    for ($i = 0; $i < count($indexes); $i++) {
+                        if ($indexes[$i] !== $arrayIndexes[$i]) {
+                            $this->output .= $this->errorRepo->addSemantic(
+                                "Array size in type declaration does not match array literal",
+                                $ctx->getStart()->getLine(), $ctx->getStart()->getCharPositionInLine() + 1
+                            );
+                            return null;
+                        }
+                    }
+
+                    $value = $this->visit($ctx->expr(0));
+                }
+                else
+                {
+                    // se obtiene el tipo declarado
+                    $type = $ctx->type()->getText();
+                    $languageType = $this->getType($type);
+    
+                    // se obtiene el valor de la expresión
+                    $value = $this->visit($ctx->expr(0));
+    
+                    // se verifica que el tipo del valor coincida con el tipo declarado
+                    if (!($value instanceof $languageType)) {
+                        $this->output .= $this->errorRepo->addSemantic(
+                            "Type mismatch: expected $type",
+                            $token->getLine(), $token->getCharPositionInLine() + 1
+                        );
+                        return null;
+                    }
                 }
             } else {
                 $type = $ctx->type()->getText();
@@ -115,6 +189,14 @@ class InterpreterVisitor extends GolampiBaseVisitor
                 );
             }
     
+            return null;
+        }
+
+        if ($ctx->type() instanceof ArrayTypeAltContext) {
+            $this->output .= $this->errorRepo->addSemantic(
+                "Multiple variable declaration with array types is not supported",
+                $ctx->getStart()->getLine(), $ctx->getStart()->getCharPositionInLine() + 1
+            );
             return null;
         }
 
@@ -161,7 +243,7 @@ class InterpreterVisitor extends GolampiBaseVisitor
         return null;
     }
 
-        public function visitConstDcl(ConstDclContext $context){
+    public function visitConstDcl(ConstDclContext $context){
         $name = $context->ID()->getText();
         $token = $context->ID()->getSymbol();
 

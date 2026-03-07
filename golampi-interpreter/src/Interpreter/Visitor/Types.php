@@ -75,3 +75,11 @@ class VoidValue extends ValueWrapper {
 class FunctionValue extends ValueWrapper {
     public function __construct(public Invocable $invocable, public string $name) {}
 }
+
+class InstanceValue extends ValueWrapper {
+    public function __construct(public Instance $instance) {}
+}
+
+class ArrayValue extends ValueWrapper {
+    public function __construct(public Instance $array, public string $type) {}
+}

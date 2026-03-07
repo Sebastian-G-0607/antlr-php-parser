@@ -74,7 +74,7 @@ namespace {
 		];
 
 		private const SERIALIZED_ATN =
-			[4, 1, 54, 308, 2, 0, 7, 0, 2, 1, 7, 1, 2, 2, 7, 2, 2, 3, 7, 3, 2, 4, 
+			[4, 1, 54, 307, 2, 0, 7, 0, 2, 1, 7, 1, 2, 2, 7, 2, 2, 3, 7, 3, 2, 4, 
 		    7, 4, 2, 5, 7, 5, 2, 6, 7, 6, 2, 7, 7, 7, 2, 8, 7, 8, 2, 9, 7, 9, 
 		    2, 10, 7, 10, 2, 11, 7, 11, 2, 12, 7, 12, 2, 13, 7, 13, 2, 14, 7, 
 		    14, 1, 0, 4, 0, 32, 8, 0, 11, 0, 12, 0, 33, 1, 0, 1, 0, 1, 1, 1, 1, 
@@ -98,54 +98,54 @@ namespace {
 		    198, 8, 7, 1, 8, 1, 8, 1, 8, 1, 8, 5, 8, 204, 8, 8, 10, 8, 12, 8, 
 		    207, 9, 8, 1, 8, 1, 8, 5, 8, 211, 8, 8, 10, 8, 12, 8, 214, 9, 8, 1, 
 		    9, 1, 9, 1, 9, 1, 9, 1, 9, 1, 9, 1, 9, 1, 9, 1, 9, 1, 9, 1, 9, 1, 
-		    9, 1, 9, 1, 9, 3, 9, 230, 8, 9, 1, 9, 1, 9, 3, 9, 234, 8, 9, 1, 9, 
-		    3, 9, 237, 8, 9, 1, 9, 1, 9, 1, 9, 1, 9, 1, 9, 1, 9, 1, 9, 1, 9, 1, 
-		    9, 1, 9, 1, 9, 1, 9, 1, 9, 1, 9, 1, 9, 1, 9, 1, 9, 1, 9, 1, 9, 1, 
-		    9, 1, 9, 1, 9, 1, 9, 1, 9, 4, 9, 263, 8, 9, 11, 9, 12, 9, 264, 5, 
-		    9, 267, 8, 9, 10, 9, 12, 9, 270, 9, 9, 1, 10, 1, 10, 3, 10, 274, 8, 
-		    10, 1, 10, 1, 10, 1, 10, 1, 10, 1, 10, 3, 10, 281, 8, 10, 1, 11, 1, 
-		    11, 1, 11, 5, 11, 286, 8, 11, 10, 11, 12, 11, 289, 9, 11, 1, 12, 1, 
-		    12, 1, 13, 1, 13, 1, 14, 1, 14, 1, 14, 1, 14, 1, 14, 4, 14, 300, 8, 
-		    14, 11, 14, 12, 14, 301, 1, 14, 1, 14, 3, 14, 306, 8, 14, 1, 14, 0, 
-		    1, 18, 15, 0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 
-		    0, 6, 2, 0, 11, 11, 24, 25, 2, 0, 23, 23, 26, 26, 1, 0, 27, 30, 1, 
-		    0, 31, 32, 2, 0, 3, 3, 37, 40, 1, 0, 41, 45, 352, 0, 31, 1, 0, 0, 
-		    0, 2, 99, 1, 0, 0, 0, 4, 103, 1, 0, 0, 0, 6, 105, 1, 0, 0, 0, 8, 118, 
-		    1, 0, 0, 0, 10, 132, 1, 0, 0, 0, 12, 193, 1, 0, 0, 0, 14, 197, 1, 
-		    0, 0, 0, 16, 199, 1, 0, 0, 0, 18, 236, 1, 0, 0, 0, 20, 280, 1, 0, 
-		    0, 0, 22, 282, 1, 0, 0, 0, 24, 290, 1, 0, 0, 0, 26, 292, 1, 0, 0, 
-		    0, 28, 305, 1, 0, 0, 0, 30, 32, 3, 2, 1, 0, 31, 30, 1, 0, 0, 0, 32, 
-		    33, 1, 0, 0, 0, 33, 31, 1, 0, 0, 0, 33, 34, 1, 0, 0, 0, 34, 35, 1, 
-		    0, 0, 0, 35, 36, 5, 0, 0, 1, 36, 1, 1, 0, 0, 0, 37, 38, 5, 1, 0, 0, 
-		    38, 43, 5, 47, 0, 0, 39, 40, 5, 2, 0, 0, 40, 42, 5, 47, 0, 0, 41, 
-		    39, 1, 0, 0, 0, 42, 45, 1, 0, 0, 0, 43, 41, 1, 0, 0, 0, 43, 44, 1, 
-		    0, 0, 0, 44, 46, 1, 0, 0, 0, 45, 43, 1, 0, 0, 0, 46, 56, 3, 28, 14, 
-		    0, 47, 48, 5, 3, 0, 0, 48, 53, 3, 18, 9, 0, 49, 50, 5, 2, 0, 0, 50, 
-		    52, 3, 18, 9, 0, 51, 49, 1, 0, 0, 0, 52, 55, 1, 0, 0, 0, 53, 51, 1, 
-		    0, 0, 0, 53, 54, 1, 0, 0, 0, 54, 57, 1, 0, 0, 0, 55, 53, 1, 0, 0, 
-		    0, 56, 47, 1, 0, 0, 0, 56, 57, 1, 0, 0, 0, 57, 100, 1, 0, 0, 0, 58, 
-		    59, 5, 4, 0, 0, 59, 60, 5, 47, 0, 0, 60, 61, 3, 28, 14, 0, 61, 62, 
-		    5, 3, 0, 0, 62, 63, 3, 18, 9, 0, 63, 100, 1, 0, 0, 0, 64, 65, 5, 5, 
-		    0, 0, 65, 66, 5, 47, 0, 0, 66, 68, 5, 6, 0, 0, 67, 69, 3, 6, 3, 0, 
-		    68, 67, 1, 0, 0, 0, 68, 69, 1, 0, 0, 0, 69, 70, 1, 0, 0, 0, 70, 72, 
-		    5, 7, 0, 0, 71, 73, 3, 10, 5, 0, 72, 71, 1, 0, 0, 0, 72, 73, 1, 0, 
-		    0, 0, 73, 74, 1, 0, 0, 0, 74, 78, 5, 8, 0, 0, 75, 77, 3, 4, 2, 0, 
-		    76, 75, 1, 0, 0, 0, 77, 80, 1, 0, 0, 0, 78, 76, 1, 0, 0, 0, 78, 79, 
-		    1, 0, 0, 0, 79, 81, 1, 0, 0, 0, 80, 78, 1, 0, 0, 0, 81, 100, 5, 9, 
-		    0, 0, 82, 87, 5, 47, 0, 0, 83, 84, 5, 2, 0, 0, 84, 86, 5, 47, 0, 0, 
-		    85, 83, 1, 0, 0, 0, 86, 89, 1, 0, 0, 0, 87, 85, 1, 0, 0, 0, 87, 88, 
-		    1, 0, 0, 0, 88, 90, 1, 0, 0, 0, 89, 87, 1, 0, 0, 0, 90, 91, 5, 10, 
-		    0, 0, 91, 96, 3, 18, 9, 0, 92, 93, 5, 2, 0, 0, 93, 95, 3, 18, 9, 0, 
-		    94, 92, 1, 0, 0, 0, 95, 98, 1, 0, 0, 0, 96, 94, 1, 0, 0, 0, 96, 97, 
-		    1, 0, 0, 0, 97, 100, 1, 0, 0, 0, 98, 96, 1, 0, 0, 0, 99, 37, 1, 0, 
-		    0, 0, 99, 58, 1, 0, 0, 0, 99, 64, 1, 0, 0, 0, 99, 82, 1, 0, 0, 0, 
-		    100, 3, 1, 0, 0, 0, 101, 104, 3, 2, 1, 0, 102, 104, 3, 12, 6, 0, 103, 
-		    101, 1, 0, 0, 0, 103, 102, 1, 0, 0, 0, 104, 5, 1, 0, 0, 0, 105, 110, 
-		    3, 8, 4, 0, 106, 107, 5, 2, 0, 0, 107, 109, 3, 8, 4, 0, 108, 106, 
-		    1, 0, 0, 0, 109, 112, 1, 0, 0, 0, 110, 108, 1, 0, 0, 0, 110, 111, 
-		    1, 0, 0, 0, 111, 7, 1, 0, 0, 0, 112, 110, 1, 0, 0, 0, 113, 114, 5, 
-		    47, 0, 0, 114, 119, 3, 28, 14, 0, 115, 116, 5, 47, 0, 0, 116, 117, 
-		    5, 11, 0, 0, 117, 119, 3, 28, 14, 0, 118, 113, 1, 0, 0, 0, 118, 115, 
+		    9, 1, 9, 1, 9, 3, 9, 230, 8, 9, 1, 9, 1, 9, 1, 9, 1, 9, 3, 9, 236, 
+		    8, 9, 1, 9, 1, 9, 1, 9, 1, 9, 1, 9, 1, 9, 1, 9, 1, 9, 1, 9, 1, 9, 
+		    1, 9, 1, 9, 1, 9, 1, 9, 1, 9, 1, 9, 1, 9, 1, 9, 1, 9, 1, 9, 1, 9, 
+		    1, 9, 1, 9, 1, 9, 4, 9, 262, 8, 9, 11, 9, 12, 9, 263, 5, 9, 266, 8, 
+		    9, 10, 9, 12, 9, 269, 9, 9, 1, 10, 1, 10, 3, 10, 273, 8, 10, 1, 10, 
+		    1, 10, 1, 10, 1, 10, 1, 10, 3, 10, 280, 8, 10, 1, 11, 1, 11, 1, 11, 
+		    5, 11, 285, 8, 11, 10, 11, 12, 11, 288, 9, 11, 1, 12, 1, 12, 1, 13, 
+		    1, 13, 1, 14, 1, 14, 1, 14, 1, 14, 1, 14, 4, 14, 299, 8, 14, 11, 14, 
+		    12, 14, 300, 1, 14, 1, 14, 3, 14, 305, 8, 14, 1, 14, 0, 1, 18, 15, 
+		    0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 0, 6, 2, 0, 
+		    11, 11, 24, 25, 2, 0, 23, 23, 26, 26, 1, 0, 27, 30, 1, 0, 31, 32, 
+		    2, 0, 3, 3, 37, 40, 1, 0, 41, 45, 350, 0, 31, 1, 0, 0, 0, 2, 99, 1, 
+		    0, 0, 0, 4, 103, 1, 0, 0, 0, 6, 105, 1, 0, 0, 0, 8, 118, 1, 0, 0, 
+		    0, 10, 132, 1, 0, 0, 0, 12, 193, 1, 0, 0, 0, 14, 197, 1, 0, 0, 0, 
+		    16, 199, 1, 0, 0, 0, 18, 235, 1, 0, 0, 0, 20, 279, 1, 0, 0, 0, 22, 
+		    281, 1, 0, 0, 0, 24, 289, 1, 0, 0, 0, 26, 291, 1, 0, 0, 0, 28, 304, 
+		    1, 0, 0, 0, 30, 32, 3, 2, 1, 0, 31, 30, 1, 0, 0, 0, 32, 33, 1, 0, 
+		    0, 0, 33, 31, 1, 0, 0, 0, 33, 34, 1, 0, 0, 0, 34, 35, 1, 0, 0, 0, 
+		    35, 36, 5, 0, 0, 1, 36, 1, 1, 0, 0, 0, 37, 38, 5, 1, 0, 0, 38, 43, 
+		    5, 47, 0, 0, 39, 40, 5, 2, 0, 0, 40, 42, 5, 47, 0, 0, 41, 39, 1, 0, 
+		    0, 0, 42, 45, 1, 0, 0, 0, 43, 41, 1, 0, 0, 0, 43, 44, 1, 0, 0, 0, 
+		    44, 46, 1, 0, 0, 0, 45, 43, 1, 0, 0, 0, 46, 56, 3, 28, 14, 0, 47, 
+		    48, 5, 3, 0, 0, 48, 53, 3, 18, 9, 0, 49, 50, 5, 2, 0, 0, 50, 52, 3, 
+		    18, 9, 0, 51, 49, 1, 0, 0, 0, 52, 55, 1, 0, 0, 0, 53, 51, 1, 0, 0, 
+		    0, 53, 54, 1, 0, 0, 0, 54, 57, 1, 0, 0, 0, 55, 53, 1, 0, 0, 0, 56, 
+		    47, 1, 0, 0, 0, 56, 57, 1, 0, 0, 0, 57, 100, 1, 0, 0, 0, 58, 59, 5, 
+		    4, 0, 0, 59, 60, 5, 47, 0, 0, 60, 61, 3, 28, 14, 0, 61, 62, 5, 3, 
+		    0, 0, 62, 63, 3, 18, 9, 0, 63, 100, 1, 0, 0, 0, 64, 65, 5, 5, 0, 0, 
+		    65, 66, 5, 47, 0, 0, 66, 68, 5, 6, 0, 0, 67, 69, 3, 6, 3, 0, 68, 67, 
+		    1, 0, 0, 0, 68, 69, 1, 0, 0, 0, 69, 70, 1, 0, 0, 0, 70, 72, 5, 7, 
+		    0, 0, 71, 73, 3, 10, 5, 0, 72, 71, 1, 0, 0, 0, 72, 73, 1, 0, 0, 0, 
+		    73, 74, 1, 0, 0, 0, 74, 78, 5, 8, 0, 0, 75, 77, 3, 4, 2, 0, 76, 75, 
+		    1, 0, 0, 0, 77, 80, 1, 0, 0, 0, 78, 76, 1, 0, 0, 0, 78, 79, 1, 0, 
+		    0, 0, 79, 81, 1, 0, 0, 0, 80, 78, 1, 0, 0, 0, 81, 100, 5, 9, 0, 0, 
+		    82, 87, 5, 47, 0, 0, 83, 84, 5, 2, 0, 0, 84, 86, 5, 47, 0, 0, 85, 
+		    83, 1, 0, 0, 0, 86, 89, 1, 0, 0, 0, 87, 85, 1, 0, 0, 0, 87, 88, 1, 
+		    0, 0, 0, 88, 90, 1, 0, 0, 0, 89, 87, 1, 0, 0, 0, 90, 91, 5, 10, 0, 
+		    0, 91, 96, 3, 18, 9, 0, 92, 93, 5, 2, 0, 0, 93, 95, 3, 18, 9, 0, 94, 
+		    92, 1, 0, 0, 0, 95, 98, 1, 0, 0, 0, 96, 94, 1, 0, 0, 0, 96, 97, 1, 
+		    0, 0, 0, 97, 100, 1, 0, 0, 0, 98, 96, 1, 0, 0, 0, 99, 37, 1, 0, 0, 
+		    0, 99, 58, 1, 0, 0, 0, 99, 64, 1, 0, 0, 0, 99, 82, 1, 0, 0, 0, 100, 
+		    3, 1, 0, 0, 0, 101, 104, 3, 2, 1, 0, 102, 104, 3, 12, 6, 0, 103, 101, 
+		    1, 0, 0, 0, 103, 102, 1, 0, 0, 0, 104, 5, 1, 0, 0, 0, 105, 110, 3, 
+		    8, 4, 0, 106, 107, 5, 2, 0, 0, 107, 109, 3, 8, 4, 0, 108, 106, 1, 
+		    0, 0, 0, 109, 112, 1, 0, 0, 0, 110, 108, 1, 0, 0, 0, 110, 111, 1, 
+		    0, 0, 0, 111, 7, 1, 0, 0, 0, 112, 110, 1, 0, 0, 0, 113, 114, 5, 47, 
+		    0, 0, 114, 119, 3, 28, 14, 0, 115, 116, 5, 47, 0, 0, 116, 117, 5, 
+		    11, 0, 0, 117, 119, 3, 28, 14, 0, 118, 113, 1, 0, 0, 0, 118, 115, 
 		    1, 0, 0, 0, 119, 9, 1, 0, 0, 0, 120, 133, 3, 28, 14, 0, 121, 122, 
 		    5, 6, 0, 0, 122, 127, 3, 28, 14, 0, 123, 124, 5, 2, 0, 0, 124, 126, 
 		    3, 28, 14, 0, 125, 123, 1, 0, 0, 0, 126, 129, 1, 0, 0, 0, 127, 125, 
@@ -185,48 +185,47 @@ namespace {
 		    0, 0, 0, 207, 205, 1, 0, 0, 0, 208, 212, 5, 16, 0, 0, 209, 211, 3, 
 		    4, 2, 0, 210, 209, 1, 0, 0, 0, 211, 214, 1, 0, 0, 0, 212, 210, 1, 
 		    0, 0, 0, 212, 213, 1, 0, 0, 0, 213, 17, 1, 0, 0, 0, 214, 212, 1, 0, 
-		    0, 0, 215, 216, 6, 9, -1, 0, 216, 217, 5, 23, 0, 0, 217, 237, 3, 18, 
+		    0, 0, 215, 216, 6, 9, -1, 0, 216, 217, 5, 23, 0, 0, 217, 236, 3, 18, 
 		    9, 17, 218, 219, 5, 6, 0, 0, 219, 220, 3, 18, 9, 0, 220, 221, 5, 7, 
-		    0, 0, 221, 237, 1, 0, 0, 0, 222, 237, 5, 48, 0, 0, 223, 237, 5, 49, 
-		    0, 0, 224, 237, 5, 46, 0, 0, 225, 237, 5, 50, 0, 0, 226, 237, 5, 51, 
-		    0, 0, 227, 237, 5, 47, 0, 0, 228, 230, 3, 28, 14, 0, 229, 228, 1, 
-		    0, 0, 0, 229, 230, 1, 0, 0, 0, 230, 231, 1, 0, 0, 0, 231, 233, 5, 
-		    8, 0, 0, 232, 234, 3, 22, 11, 0, 233, 232, 1, 0, 0, 0, 233, 234, 1, 
-		    0, 0, 0, 234, 235, 1, 0, 0, 0, 235, 237, 5, 9, 0, 0, 236, 215, 1, 
-		    0, 0, 0, 236, 218, 1, 0, 0, 0, 236, 222, 1, 0, 0, 0, 236, 223, 1, 
-		    0, 0, 0, 236, 224, 1, 0, 0, 0, 236, 225, 1, 0, 0, 0, 236, 226, 1, 
-		    0, 0, 0, 236, 227, 1, 0, 0, 0, 236, 229, 1, 0, 0, 0, 237, 268, 1, 
-		    0, 0, 0, 238, 239, 10, 15, 0, 0, 239, 240, 7, 0, 0, 0, 240, 267, 3, 
-		    18, 9, 16, 241, 242, 10, 14, 0, 0, 242, 243, 7, 1, 0, 0, 243, 267, 
-		    3, 18, 9, 15, 244, 245, 10, 13, 0, 0, 245, 246, 7, 2, 0, 0, 246, 267, 
-		    3, 18, 9, 14, 247, 248, 10, 12, 0, 0, 248, 249, 7, 3, 0, 0, 249, 267, 
-		    3, 18, 9, 13, 250, 251, 10, 11, 0, 0, 251, 252, 5, 33, 0, 0, 252, 
-		    267, 3, 18, 9, 12, 253, 254, 10, 10, 0, 0, 254, 255, 5, 34, 0, 0, 
-		    255, 267, 3, 18, 9, 11, 256, 257, 10, 9, 0, 0, 257, 258, 3, 24, 12, 
-		    0, 258, 259, 3, 18, 9, 9, 259, 267, 1, 0, 0, 0, 260, 262, 10, 16, 
-		    0, 0, 261, 263, 3, 20, 10, 0, 262, 261, 1, 0, 0, 0, 263, 264, 1, 0, 
-		    0, 0, 264, 262, 1, 0, 0, 0, 264, 265, 1, 0, 0, 0, 265, 267, 1, 0, 
-		    0, 0, 266, 238, 1, 0, 0, 0, 266, 241, 1, 0, 0, 0, 266, 244, 1, 0, 
-		    0, 0, 266, 247, 1, 0, 0, 0, 266, 250, 1, 0, 0, 0, 266, 253, 1, 0, 
-		    0, 0, 266, 256, 1, 0, 0, 0, 266, 260, 1, 0, 0, 0, 267, 270, 1, 0, 
-		    0, 0, 268, 266, 1, 0, 0, 0, 268, 269, 1, 0, 0, 0, 269, 19, 1, 0, 0, 
-		    0, 270, 268, 1, 0, 0, 0, 271, 273, 5, 6, 0, 0, 272, 274, 3, 22, 11, 
-		    0, 273, 272, 1, 0, 0, 0, 273, 274, 1, 0, 0, 0, 274, 275, 1, 0, 0, 
-		    0, 275, 281, 5, 7, 0, 0, 276, 277, 5, 35, 0, 0, 277, 278, 3, 18, 9, 
-		    0, 278, 279, 5, 36, 0, 0, 279, 281, 1, 0, 0, 0, 280, 271, 1, 0, 0, 
-		    0, 280, 276, 1, 0, 0, 0, 281, 21, 1, 0, 0, 0, 282, 287, 3, 18, 9, 
-		    0, 283, 284, 5, 2, 0, 0, 284, 286, 3, 18, 9, 0, 285, 283, 1, 0, 0, 
-		    0, 286, 289, 1, 0, 0, 0, 287, 285, 1, 0, 0, 0, 287, 288, 1, 0, 0, 
-		    0, 288, 23, 1, 0, 0, 0, 289, 287, 1, 0, 0, 0, 290, 291, 7, 4, 0, 0, 
-		    291, 25, 1, 0, 0, 0, 292, 293, 7, 5, 0, 0, 293, 27, 1, 0, 0, 0, 294, 
-		    306, 3, 26, 13, 0, 295, 296, 5, 35, 0, 0, 296, 297, 3, 18, 9, 0, 297, 
-		    298, 5, 36, 0, 0, 298, 300, 1, 0, 0, 0, 299, 295, 1, 0, 0, 0, 300, 
-		    301, 1, 0, 0, 0, 301, 299, 1, 0, 0, 0, 301, 302, 1, 0, 0, 0, 302, 
-		    303, 1, 0, 0, 0, 303, 304, 3, 26, 13, 0, 304, 306, 1, 0, 0, 0, 305, 
-		    294, 1, 0, 0, 0, 305, 299, 1, 0, 0, 0, 306, 29, 1, 0, 0, 0, 39, 33, 
-		    43, 53, 56, 68, 72, 78, 87, 96, 99, 103, 110, 118, 127, 132, 139, 
-		    148, 156, 164, 171, 175, 179, 184, 191, 193, 197, 205, 212, 229, 233, 
-		    236, 264, 266, 268, 273, 280, 287, 301, 305];
+		    0, 0, 221, 236, 1, 0, 0, 0, 222, 236, 5, 48, 0, 0, 223, 236, 5, 49, 
+		    0, 0, 224, 236, 5, 46, 0, 0, 225, 236, 5, 50, 0, 0, 226, 236, 5, 51, 
+		    0, 0, 227, 236, 5, 47, 0, 0, 228, 230, 3, 28, 14, 0, 229, 228, 1, 
+		    0, 0, 0, 229, 230, 1, 0, 0, 0, 230, 231, 1, 0, 0, 0, 231, 232, 5, 
+		    8, 0, 0, 232, 233, 3, 22, 11, 0, 233, 234, 5, 9, 0, 0, 234, 236, 1, 
+		    0, 0, 0, 235, 215, 1, 0, 0, 0, 235, 218, 1, 0, 0, 0, 235, 222, 1, 
+		    0, 0, 0, 235, 223, 1, 0, 0, 0, 235, 224, 1, 0, 0, 0, 235, 225, 1, 
+		    0, 0, 0, 235, 226, 1, 0, 0, 0, 235, 227, 1, 0, 0, 0, 235, 229, 1, 
+		    0, 0, 0, 236, 267, 1, 0, 0, 0, 237, 238, 10, 15, 0, 0, 238, 239, 7, 
+		    0, 0, 0, 239, 266, 3, 18, 9, 16, 240, 241, 10, 14, 0, 0, 241, 242, 
+		    7, 1, 0, 0, 242, 266, 3, 18, 9, 15, 243, 244, 10, 13, 0, 0, 244, 245, 
+		    7, 2, 0, 0, 245, 266, 3, 18, 9, 14, 246, 247, 10, 12, 0, 0, 247, 248, 
+		    7, 3, 0, 0, 248, 266, 3, 18, 9, 13, 249, 250, 10, 11, 0, 0, 250, 251, 
+		    5, 33, 0, 0, 251, 266, 3, 18, 9, 12, 252, 253, 10, 10, 0, 0, 253, 
+		    254, 5, 34, 0, 0, 254, 266, 3, 18, 9, 11, 255, 256, 10, 9, 0, 0, 256, 
+		    257, 3, 24, 12, 0, 257, 258, 3, 18, 9, 9, 258, 266, 1, 0, 0, 0, 259, 
+		    261, 10, 16, 0, 0, 260, 262, 3, 20, 10, 0, 261, 260, 1, 0, 0, 0, 262, 
+		    263, 1, 0, 0, 0, 263, 261, 1, 0, 0, 0, 263, 264, 1, 0, 0, 0, 264, 
+		    266, 1, 0, 0, 0, 265, 237, 1, 0, 0, 0, 265, 240, 1, 0, 0, 0, 265, 
+		    243, 1, 0, 0, 0, 265, 246, 1, 0, 0, 0, 265, 249, 1, 0, 0, 0, 265, 
+		    252, 1, 0, 0, 0, 265, 255, 1, 0, 0, 0, 265, 259, 1, 0, 0, 0, 266, 
+		    269, 1, 0, 0, 0, 267, 265, 1, 0, 0, 0, 267, 268, 1, 0, 0, 0, 268, 
+		    19, 1, 0, 0, 0, 269, 267, 1, 0, 0, 0, 270, 272, 5, 6, 0, 0, 271, 273, 
+		    3, 22, 11, 0, 272, 271, 1, 0, 0, 0, 272, 273, 1, 0, 0, 0, 273, 274, 
+		    1, 0, 0, 0, 274, 280, 5, 7, 0, 0, 275, 276, 5, 35, 0, 0, 276, 277, 
+		    3, 18, 9, 0, 277, 278, 5, 36, 0, 0, 278, 280, 1, 0, 0, 0, 279, 270, 
+		    1, 0, 0, 0, 279, 275, 1, 0, 0, 0, 280, 21, 1, 0, 0, 0, 281, 286, 3, 
+		    18, 9, 0, 282, 283, 5, 2, 0, 0, 283, 285, 3, 18, 9, 0, 284, 282, 1, 
+		    0, 0, 0, 285, 288, 1, 0, 0, 0, 286, 284, 1, 0, 0, 0, 286, 287, 1, 
+		    0, 0, 0, 287, 23, 1, 0, 0, 0, 288, 286, 1, 0, 0, 0, 289, 290, 7, 4, 
+		    0, 0, 290, 25, 1, 0, 0, 0, 291, 292, 7, 5, 0, 0, 292, 27, 1, 0, 0, 
+		    0, 293, 305, 3, 26, 13, 0, 294, 295, 5, 35, 0, 0, 295, 296, 3, 18, 
+		    9, 0, 296, 297, 5, 36, 0, 0, 297, 299, 1, 0, 0, 0, 298, 294, 1, 0, 
+		    0, 0, 299, 300, 1, 0, 0, 0, 300, 298, 1, 0, 0, 0, 300, 301, 1, 0, 
+		    0, 0, 301, 302, 1, 0, 0, 0, 302, 303, 3, 26, 13, 0, 303, 305, 1, 0, 
+		    0, 0, 304, 293, 1, 0, 0, 0, 304, 298, 1, 0, 0, 0, 305, 29, 1, 0, 0, 
+		    0, 38, 33, 43, 53, 56, 68, 72, 78, 87, 96, 99, 103, 110, 118, 127, 
+		    132, 139, 148, 156, 164, 171, 175, 179, 184, 191, 193, 197, 205, 212, 
+		    229, 235, 263, 265, 267, 272, 279, 286, 300, 304];
 		protected static $atn;
 		protected static $decisionToDFA;
 		protected static $sharedContextCache;
@@ -632,12 +631,14 @@ namespace {
 		            case self::T__42:
 		            case self::T__43:
 		            case self::T__44:
+		            	$localContext = new Context\SingleReturnContext($localContext);
 		            	$this->enterOuterAlt($localContext, 1);
 		            	$this->setState(120);
 		            	$this->type();
 		            	break;
 
 		            case self::T__5:
+		            	$localContext = new Context\MultipleReturnContext($localContext);
 		            	$this->enterOuterAlt($localContext, 2);
 		            	$this->setState(121);
 		            	$this->match(self::T__5);
@@ -981,7 +982,7 @@ namespace {
 
 			try {
 				$this->enterOuterAlt($localContext, 1);
-				$this->setState(236);
+				$this->setState(235);
 				$this->errorHandler->sync($this);
 
 				switch ($this->input->LA(1)) {
@@ -1076,15 +1077,9 @@ namespace {
 				    	}
 				    	$this->setState(231);
 				    	$this->match(self::T__7);
+				    	$this->setState(232);
+				    	$this->expList();
 				    	$this->setState(233);
-				    	$this->errorHandler->sync($this);
-				    	$_la = $this->input->LA(1);
-
-				    	if (((($_la) & ~0x3f) === 0 && ((1 << $_la) & 4501434972242240) !== 0)) {
-				    		$this->setState(232);
-				    		$this->expList();
-				    	}
-				    	$this->setState(235);
 				    	$this->match(self::T__8);
 				    	break;
 
@@ -1092,10 +1087,10 @@ namespace {
 					throw new NoViableAltException($this);
 				}
 				$this->ctx->stop = $this->input->LT(-1);
-				$this->setState(268);
+				$this->setState(267);
 				$this->errorHandler->sync($this);
 
-				$alt = $this->getInterpreter()->adaptivePredict($this->input, 33, $this->ctx);
+				$alt = $this->getInterpreter()->adaptivePredict($this->input, 32, $this->ctx);
 
 				while ($alt !== 2 && $alt !== ATN::INVALID_ALT_NUMBER) {
 					if ($alt === 1) {
@@ -1104,19 +1099,19 @@ namespace {
 						}
 
 						$previousContext = $localContext;
-						$this->setState(266);
+						$this->setState(265);
 						$this->errorHandler->sync($this);
 
-						switch ($this->getInterpreter()->adaptivePredict($this->input, 32, $this->ctx)) {
+						switch ($this->getInterpreter()->adaptivePredict($this->input, 31, $this->ctx)) {
 							case 1:
 							    $localContext = new Context\MulDivModContext(new Context\ExprContext($parentContext, $parentState));
 							    $this->pushNewRecursionContext($localContext, $startState, self::RULE_expr);
-							    $this->setState(238);
+							    $this->setState(237);
 
 							    if (!($this->precpred($this->ctx, 15))) {
 							        throw new FailedPredicateException($this, "\\\$this->precpred(\\\$this->ctx, 15)");
 							    }
-							    $this->setState(239);
+							    $this->setState(238);
 
 							    $localContext->op = $this->input->LT(1);
 							    $_la = $this->input->LA(1);
@@ -1131,19 +1126,19 @@ namespace {
 							    	$this->errorHandler->reportMatch($this);
 							    	$this->consume();
 							    }
-							    $this->setState(240);
+							    $this->setState(239);
 							    $this->recursiveExpr(16);
 							break;
 
 							case 2:
 							    $localContext = new Context\AddSubContext(new Context\ExprContext($parentContext, $parentState));
 							    $this->pushNewRecursionContext($localContext, $startState, self::RULE_expr);
-							    $this->setState(241);
+							    $this->setState(240);
 
 							    if (!($this->precpred($this->ctx, 14))) {
 							        throw new FailedPredicateException($this, "\\\$this->precpred(\\\$this->ctx, 14)");
 							    }
-							    $this->setState(242);
+							    $this->setState(241);
 
 							    $localContext->op = $this->input->LT(1);
 							    $_la = $this->input->LA(1);
@@ -1158,19 +1153,19 @@ namespace {
 							    	$this->errorHandler->reportMatch($this);
 							    	$this->consume();
 							    }
-							    $this->setState(243);
+							    $this->setState(242);
 							    $this->recursiveExpr(15);
 							break;
 
 							case 3:
 							    $localContext = new Context\RelationalContext(new Context\ExprContext($parentContext, $parentState));
 							    $this->pushNewRecursionContext($localContext, $startState, self::RULE_expr);
-							    $this->setState(244);
+							    $this->setState(243);
 
 							    if (!($this->precpred($this->ctx, 13))) {
 							        throw new FailedPredicateException($this, "\\\$this->precpred(\\\$this->ctx, 13)");
 							    }
-							    $this->setState(245);
+							    $this->setState(244);
 
 							    $localContext->op = $this->input->LT(1);
 							    $_la = $this->input->LA(1);
@@ -1185,19 +1180,19 @@ namespace {
 							    	$this->errorHandler->reportMatch($this);
 							    	$this->consume();
 							    }
-							    $this->setState(246);
+							    $this->setState(245);
 							    $this->recursiveExpr(14);
 							break;
 
 							case 4:
 							    $localContext = new Context\EqualityContext(new Context\ExprContext($parentContext, $parentState));
 							    $this->pushNewRecursionContext($localContext, $startState, self::RULE_expr);
-							    $this->setState(247);
+							    $this->setState(246);
 
 							    if (!($this->precpred($this->ctx, 12))) {
 							        throw new FailedPredicateException($this, "\\\$this->precpred(\\\$this->ctx, 12)");
 							    }
-							    $this->setState(248);
+							    $this->setState(247);
 
 							    $localContext->op = $this->input->LT(1);
 							    $_la = $this->input->LA(1);
@@ -1212,61 +1207,61 @@ namespace {
 							    	$this->errorHandler->reportMatch($this);
 							    	$this->consume();
 							    }
-							    $this->setState(249);
+							    $this->setState(248);
 							    $this->recursiveExpr(13);
 							break;
 
 							case 5:
 							    $localContext = new Context\AndContext(new Context\ExprContext($parentContext, $parentState));
 							    $this->pushNewRecursionContext($localContext, $startState, self::RULE_expr);
-							    $this->setState(250);
+							    $this->setState(249);
 
 							    if (!($this->precpred($this->ctx, 11))) {
 							        throw new FailedPredicateException($this, "\\\$this->precpred(\\\$this->ctx, 11)");
 							    }
-							    $this->setState(251);
+							    $this->setState(250);
 							    $localContext->op = $this->match(self::T__32);
-							    $this->setState(252);
+							    $this->setState(251);
 							    $this->recursiveExpr(12);
 							break;
 
 							case 6:
 							    $localContext = new Context\OrContext(new Context\ExprContext($parentContext, $parentState));
 							    $this->pushNewRecursionContext($localContext, $startState, self::RULE_expr);
-							    $this->setState(253);
+							    $this->setState(252);
 
 							    if (!($this->precpred($this->ctx, 10))) {
 							        throw new FailedPredicateException($this, "\\\$this->precpred(\\\$this->ctx, 10)");
 							    }
-							    $this->setState(254);
+							    $this->setState(253);
 							    $localContext->op = $this->match(self::T__33);
-							    $this->setState(255);
+							    $this->setState(254);
 							    $this->recursiveExpr(11);
 							break;
 
 							case 7:
 							    $localContext = new Context\AssignContext(new Context\ExprContext($parentContext, $parentState));
 							    $this->pushNewRecursionContext($localContext, $startState, self::RULE_expr);
-							    $this->setState(256);
+							    $this->setState(255);
 
 							    if (!($this->precpred($this->ctx, 9))) {
 							        throw new FailedPredicateException($this, "\\\$this->precpred(\\\$this->ctx, 9)");
 							    }
-							    $this->setState(257);
+							    $this->setState(256);
 							    $this->asgnOp();
-							    $this->setState(258);
+							    $this->setState(257);
 							    $this->recursiveExpr(9);
 							break;
 
 							case 8:
 							    $localContext = new Context\CalleeContext(new Context\ExprContext($parentContext, $parentState));
 							    $this->pushNewRecursionContext($localContext, $startState, self::RULE_expr);
-							    $this->setState(260);
+							    $this->setState(259);
 
 							    if (!($this->precpred($this->ctx, 16))) {
 							        throw new FailedPredicateException($this, "\\\$this->precpred(\\\$this->ctx, 16)");
 							    }
-							    $this->setState(262); 
+							    $this->setState(261); 
 							    $this->errorHandler->sync($this);
 
 							    $alt = 1;
@@ -1274,26 +1269,26 @@ namespace {
 							    do {
 							    	switch ($alt) {
 							    	case 1:
-							    		$this->setState(261);
+							    		$this->setState(260);
 							    		$this->call();
 							    		break;
 							    	default:
 							    		throw new NoViableAltException($this);
 							    	}
 
-							    	$this->setState(264); 
+							    	$this->setState(263); 
 							    	$this->errorHandler->sync($this);
 
-							    	$alt = $this->getInterpreter()->adaptivePredict($this->input, 31, $this->ctx);
+							    	$alt = $this->getInterpreter()->adaptivePredict($this->input, 30, $this->ctx);
 							    } while ($alt !== 2 && $alt !== ATN::INVALID_ALT_NUMBER);
 							break;
 						} 
 					}
 
-					$this->setState(270);
+					$this->setState(269);
 					$this->errorHandler->sync($this);
 
-					$alt = $this->getInterpreter()->adaptivePredict($this->input, 33, $this->ctx);
+					$alt = $this->getInterpreter()->adaptivePredict($this->input, 32, $this->ctx);
 				}
 			} catch (RecognitionException $exception) {
 				$localContext->exception = $exception;
@@ -1316,35 +1311,35 @@ namespace {
 		    $this->enterRule($localContext, 20, self::RULE_call);
 
 		    try {
-		        $this->setState(280);
+		        $this->setState(279);
 		        $this->errorHandler->sync($this);
 
 		        switch ($this->input->LA(1)) {
 		            case self::T__5:
 		            	$localContext = new Context\FuncCallContext($localContext);
 		            	$this->enterOuterAlt($localContext, 1);
-		            	$this->setState(271);
+		            	$this->setState(270);
 		            	$this->match(self::T__5);
-		            	$this->setState(273);
+		            	$this->setState(272);
 		            	$this->errorHandler->sync($this);
 		            	$_la = $this->input->LA(1);
 
 		            	if (((($_la) & ~0x3f) === 0 && ((1 << $_la) & 4501434972242240) !== 0)) {
-		            		$this->setState(272);
+		            		$this->setState(271);
 		            		$this->expList();
 		            	}
-		            	$this->setState(275);
+		            	$this->setState(274);
 		            	$this->match(self::T__6);
 		            	break;
 
 		            case self::T__34:
 		            	$localContext = new Context\ArrayAccessContext($localContext);
 		            	$this->enterOuterAlt($localContext, 2);
-		            	$this->setState(276);
+		            	$this->setState(275);
 		            	$this->match(self::T__34);
-		            	$this->setState(277);
+		            	$this->setState(276);
 		            	$this->recursiveExpr(0);
-		            	$this->setState(278);
+		            	$this->setState(277);
 		            	$this->match(self::T__35);
 		            	break;
 
@@ -1373,18 +1368,18 @@ namespace {
 
 		    try {
 		        $this->enterOuterAlt($localContext, 1);
-		        $this->setState(282);
+		        $this->setState(281);
 		        $this->recursiveExpr(0);
-		        $this->setState(287);
+		        $this->setState(286);
 		        $this->errorHandler->sync($this);
 
 		        $_la = $this->input->LA(1);
 		        while ($_la === self::T__1) {
-		        	$this->setState(283);
+		        	$this->setState(282);
 		        	$this->match(self::T__1);
-		        	$this->setState(284);
+		        	$this->setState(283);
 		        	$this->recursiveExpr(0);
-		        	$this->setState(289);
+		        	$this->setState(288);
 		        	$this->errorHandler->sync($this);
 		        	$_la = $this->input->LA(1);
 		        }
@@ -1410,7 +1405,7 @@ namespace {
 
 		    try {
 		        $this->enterOuterAlt($localContext, 1);
-		        $this->setState(290);
+		        $this->setState(289);
 
 		        $_la = $this->input->LA(1);
 
@@ -1446,7 +1441,7 @@ namespace {
 
 		    try {
 		        $this->enterOuterAlt($localContext, 1);
-		        $this->setState(292);
+		        $this->setState(291);
 
 		        $_la = $this->input->LA(1);
 
@@ -1481,7 +1476,7 @@ namespace {
 		    $this->enterRule($localContext, 28, self::RULE_type);
 
 		    try {
-		        $this->setState(305);
+		        $this->setState(304);
 		        $this->errorHandler->sync($this);
 
 		        switch ($this->input->LA(1)) {
@@ -1492,29 +1487,29 @@ namespace {
 		            case self::T__44:
 		            	$localContext = new Context\PrimitiveTypeContext($localContext);
 		            	$this->enterOuterAlt($localContext, 1);
-		            	$this->setState(294);
+		            	$this->setState(293);
 		            	$this->primitive();
 		            	break;
 
 		            case self::T__34:
 		            	$localContext = new Context\ArrayTypeAltContext($localContext);
 		            	$this->enterOuterAlt($localContext, 2);
-		            	$this->setState(299); 
+		            	$this->setState(298); 
 		            	$this->errorHandler->sync($this);
 
 		            	$_la = $this->input->LA(1);
 		            	do {
-		            		$this->setState(295);
+		            		$this->setState(294);
 		            		$this->match(self::T__34);
-		            		$this->setState(296);
+		            		$this->setState(295);
 		            		$this->recursiveExpr(0);
-		            		$this->setState(297);
+		            		$this->setState(296);
 		            		$this->match(self::T__35);
-		            		$this->setState(301); 
+		            		$this->setState(300); 
 		            		$this->errorHandler->sync($this);
 		            		$_la = $this->input->LA(1);
 		            	} while ($_la === self::T__34);
-		            	$this->setState(303);
+		            	$this->setState(302);
 		            	$this->primitive();
 		            	break;
 
@@ -1968,6 +1963,22 @@ namespace Context {
 		{
 		    return GolampiParser::RULE_returnTypeList;
 	    }
+	 
+		public function copyFrom(ParserRuleContext $context): void
+		{
+			parent::copyFrom($context);
+
+		}
+	}
+
+	class MultipleReturnContext extends ReturnTypeListContext
+	{
+		public function __construct(ReturnTypeListContext $context)
+		{
+		    parent::__construct($context);
+
+		    $this->copyFrom($context);
+	    }
 
 	    /**
 	     * @return array<TypeContext>|TypeContext|null
@@ -1984,7 +1995,31 @@ namespace Context {
 		public function accept(ParseTreeVisitor $visitor): mixed
 		{
 			if ($visitor instanceof GolampiVisitor) {
-			    return $visitor->visitReturnTypeList($this);
+			    return $visitor->visitMultipleReturn($this);
+		    }
+
+			return $visitor->visitChildren($this);
+		}
+	}
+
+	class SingleReturnContext extends ReturnTypeListContext
+	{
+		public function __construct(ReturnTypeListContext $context)
+		{
+		    parent::__construct($context);
+
+		    $this->copyFrom($context);
+	    }
+
+	    public function type(): ?TypeContext
+	    {
+	    	return $this->getTypedRuleContext(TypeContext::class, 0);
+	    }
+
+		public function accept(ParseTreeVisitor $visitor): mixed
+		{
+			if ($visitor instanceof GolampiVisitor) {
+			    return $visitor->visitSingleReturn($this);
 		    }
 
 			return $visitor->visitChildren($this);
@@ -2701,14 +2736,14 @@ namespace Context {
 		    $this->copyFrom($context);
 	    }
 
-	    public function type(): ?TypeContext
-	    {
-	    	return $this->getTypedRuleContext(TypeContext::class, 0);
-	    }
-
 	    public function expList(): ?ExpListContext
 	    {
 	    	return $this->getTypedRuleContext(ExpListContext::class, 0);
+	    }
+
+	    public function type(): ?TypeContext
+	    {
+	    	return $this->getTypedRuleContext(TypeContext::class, 0);
 	    }
 
 		public function accept(ParseTreeVisitor $visitor): mixed

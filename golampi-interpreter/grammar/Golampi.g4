@@ -57,7 +57,7 @@ expr    : '-' expr                              # Negate
         | STRING                                # String
         | RUNE                                  # Rune
         | ID                                    # Id
-        | type? '{' expList? '}'                # ArrayLiteralExpr
+        | type? '{' expList '}'                 # ArrayLiteralExpr
         ;
 
 call    : '(' expList? ')'	                # FuncCall
