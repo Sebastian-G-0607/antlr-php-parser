@@ -12,9 +12,12 @@ use Context\ConstDclContext;
 use Context\IfStmtContext;
 use Context\SwitchStmtContext;
 use Context\ForStmtContext;
+use Context\WhileStmtContext;
+use Context\InfiniteForStmtContext;
 use Context\ContinueStmtContext;
 use Context\ReturnStmtContext;
 use Context\BreakStmtContext;
+use Context\ArrayExprContext;
 use Context\ArrayLiteralExprContext;
 use Slim\Psr7\Message;
 
@@ -86,10 +89,12 @@ class InterpreterVisitor extends GolampiBaseVisitor
         if (count($ctx->ID()) === 1){
             $name = $ctx->ID(0)->getText();
             $token = $ctx->ID(0)->getSymbol();
-    
-            if ($ctx->expr() !== null) {
+
+            $prueba = $ctx->expr();
+
+            if ($ctx->expr() !== null && count($ctx->expr()) > 0) {
                 // comprobar que solo viene una expresión
-                if (count($ctx->expr()) !== 1) {
+                if (count($ctx->expr()) != 1) {
                     $this->output .= $this->errorRepo->addSemantic(
                         "Only one expression allowed in variable declaration",
                         $ctx->getStart()->getLine(), $ctx->getStart()->getCharPositionInLine() + 1
@@ -113,7 +118,7 @@ class InterpreterVisitor extends GolampiBaseVisitor
                         array_push($indexes, $indexValue->value);
                     }
 
-                    if (!($ctx->expr(0) instanceof ArrayLiteralExprContext)) {
+                    if (!($ctx->expr(0) instanceof ArrayExprContext)) {
                         $this->output .= $this->errorRepo->addSemantic(
                             "Expected array literal",
                             $ctx->getStart()->getLine(), $ctx->getStart()->getCharPositionInLine() + 1
@@ -121,9 +126,10 @@ class InterpreterVisitor extends GolampiBaseVisitor
                         return null;
                     }
 
-                    /** @var ArrayLiteralExprContext $arrayLiteralCtx */
+                    /** @var ArrayExprContext $arrayExprCtx */
                     $arrayIndexes = [];
-                    $arrayLiteralCtx = $ctx->expr(0);
+                    $arrayExprCtx = $ctx->expr(0);
+                    $arrayLiteralCtx = $arrayExprCtx->arrayExp();
                     if ($arrayLiteralCtx->type() !== null) {
                         foreach ($arrayLiteralCtx->type()->expr() as $expr) {
                             $value = $this->visit($expr);
@@ -412,58 +418,38 @@ class InterpreterVisitor extends GolampiBaseVisitor
     }
 
     public function visitForStmt(ForStmtContext $context){
-        // caso 1: for init; condition; post { ... }
-        if ($context->forInit() !== null && $context->expr(0) !== null && $context->expr(1) !== null) {
-            if ($context->forInit()->expr() === null && $context->forInit()->decl() === null) {
-                $this->output .= $this->errorRepo->addSemantic(
-                    "For loop initialization must be either a declaration or an expression",
-                    $context->forInit()->getStart()->getLine(), $context->forInit()->getStart()->getCharPositionInLine() + 1
-                );
-                return new VoidValue();
-            }
-            $this->visit($context->forInit());
-            $previousEnvironment = $this->currentEnvironment;
-            $this->currentEnvironment = new Environment($previousEnvironment);
-    
-            $this->visit($context->forInit());
-    
-            $this->visitInnerFor($context);
-    
-            $this->currentEnvironment = $previousEnvironment;
-    
-            return new VoidValue();
-        }
+        $previousEnvironment = $this->currentEnvironment;
+        $this->currentEnvironment = new Environment($previousEnvironment);
 
-        // caso 2: for condition { ... } (while)
-        else if ($context->forInit() !== null && $context->expr(0) === null && $context->expr(1) === null) {
-            if (($context->forInit() instanceof DeclContext)){
-                $this->output .= $this->errorRepo->addSemantic(
-                    "While loop initialization cannot be a declaration",
-                    $context->forInit()->getStart()->getLine(), $context->forInit()->getStart()->getCharPositionInLine() + 1
-                );
-                return new VoidValue();
-            }
-            $previousEnvironment = $this->currentEnvironment;
-            $this->currentEnvironment = new Environment($previousEnvironment);
-    
-            $this->visitInnerWhile($context);
-    
-            $this->currentEnvironment = $previousEnvironment;
-    
-            return new VoidValue();
-        }
+        $this->visit($context->forInit());
 
-        // caso 3: for { ... } (infinite loop)
-        else if ($context->forInit() === null && $context->expr(0) === null && $context->expr(1) === null) {
-            $previousEnvironment = $this->currentEnvironment;
-            $this->currentEnvironment = new Environment($previousEnvironment);
-    
-            $this->visitInnerInfiniteLoop($context);
-    
-            $this->currentEnvironment = $previousEnvironment;
-    
-            return new VoidValue();
-        }
+        $this->visitInnerFor($context);
+
+        $this->currentEnvironment = $previousEnvironment;
+
+        return new VoidValue();
+    }
+
+    public function visitWhileStmt(WhileStmtContext $context){
+        $previousEnvironment = $this->currentEnvironment;
+        $this->currentEnvironment = new Environment($previousEnvironment);
+
+        $this->visitInnerWhile($context);
+
+        $this->currentEnvironment = $previousEnvironment;
+
+        return new VoidValue();
+    }
+
+    public function visitInfiniteForStmt(InfiniteForStmtContext $context){
+        $previousEnvironment = $this->currentEnvironment;
+        $this->currentEnvironment = new Environment($previousEnvironment);
+
+        $this->visitInnerInfiniteLoop($context);
+
+        $this->currentEnvironment = $previousEnvironment;
+
+        return new VoidValue();
     }
 
     private function visitInnerFor(ForStmtContext $context){
@@ -483,7 +469,9 @@ class InterpreterVisitor extends GolampiBaseVisitor
                 foreach ($context->inst() as $inst) {
                     $this->visit($inst);
                 }
-                $this->visit($context->expr(1));
+                if ($context->expr(1) !== null) {
+                    $this->visit($context->expr(1));
+                }
                 $condition = $this->visit($context->expr(0));
             }
         }
@@ -492,19 +480,21 @@ class InterpreterVisitor extends GolampiBaseVisitor
         }
         catch (ContinueException $e) {
             $this->currentEnvironment = $initialEnvironment;
-            $this->visit($context->expr(1));
+            if ($context->expr(1) !== null) {
+                $this->visit($context->expr(1));
+            }
             $this->visitInnerFor($context);
         }
     }
 
-    private function visitInnerWhile(ForStmtContext $context){
-        $condition = $this->visit($context->forInit());
+    private function visitInnerWhile(WhileStmtContext $context){
+        $condition = $this->visit($context->expr());
         $initialEnvironment = $this->currentEnvironment;
 
         if (!($condition instanceof BoolValue)) {
             $this->output .= $this->errorRepo->addSemantic(
                 "Condition in for statement must be a boolean",
-                $context->forInit()->getStart()->getLine(), $context->forInit()->getStart()->getCharPositionInLine() + 1
+                $context->expr()->getStart()->getLine(), $context->expr()->getStart()->getCharPositionInLine() + 1
             );
             return;
         }
@@ -514,7 +504,7 @@ class InterpreterVisitor extends GolampiBaseVisitor
                 foreach ($context->inst() as $inst) {
                     $this->visit($inst);
                 }
-                $condition = $this->visit($context->forInit());
+                $condition = $this->visit($context->expr());
             }
         }
         catch (BreakException $e) {
@@ -526,7 +516,7 @@ class InterpreterVisitor extends GolampiBaseVisitor
         }
     }
 
-    private function visitInnerInfiniteLoop(ForStmtContext $context){
+    private function visitInnerInfiniteLoop(InfiniteForStmtContext $context){
         $initialEnvironment = $this->currentEnvironment;
         try {
             while (true) {

@@ -44,4 +44,14 @@ class Instance extends ValueWrapper
         }
         return "Instance of " . get_class($this->LanguageClass);
     }
+
+    public function __clone(): void
+    {
+        // Hacer una copia profunda de todas las propiedades
+        foreach ($this->Properties as $key => $value) {
+            if ($value instanceof ValueWrapper) {
+                $this->Properties[$key] = clone $value;
+            }
+        }
+    }
 }

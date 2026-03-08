@@ -50,35 +50,80 @@ class ForeignFunction implements Invocable
 					$type = $param->type()->getText();
 					$expectedType = $this->getType($type);
 
-					if ($expectedType !== null && $args[$i]::class !== $expectedType) {
-						$visitor->output .= $visitor->errorRepo->addSemantic("Type mismatch for parameter " . ($i + 1) . ": expected $type",
+					if ($expectedType !== null && $expectedType !== "Unknown type")
+					{
+						if ($expectedType === "ArrayValue") {
+							if (!($args[$i] instanceof ArrayValue)) {
+								$visitor->output .= $visitor->errorRepo->addSemantic("Type mismatch for parameter " . ($i + 1) . ": expected $type",
+									$context->expr($i)->start->getLine(), $context->expr($i)->start->getCharPositionInLine() + 1
+								);
+								return new VoidValue();
+							}
+							if ($args[$i]->type !== $type) {
+								$visitor->output .= $visitor->errorRepo->addSemantic("Type mismatch for parameter " . ($i + 1) . ": expected $type",
+									$context->expr($i)->start->getLine(), $context->expr($i)->start->getCharPositionInLine() + 1
+								);
+								return new VoidValue();
+							}
+						}
+	
+						if ($args[$i]::class !== $expectedType) {
+							$visitor->output .= $visitor->errorRepo->addSemantic("Type mismatch for parameter " . ($i + 1) . ": expected $type",
+								$context->expr($i)->start->getLine(), $context->expr($i)->start->getCharPositionInLine() + 1
+							);
+							return new VoidValue();
+						}
+
+						$paramName = $param->ID()->getText();
+						$newEnv->declareVariable($paramName, clone $args[$i]);
+					}
+					else {
+						$visitor->output .= $visitor->errorRepo->addSemantic("Unknown type for parameter " . ($i + 1) . ": $type",
 							$context->expr($i)->start->getLine(), $context->expr($i)->start->getCharPositionInLine() + 1
 						);
 						return new VoidValue();
-
 					}
-
-					$paramName = $param->ID()->getText();
-					$newEnv->declareVariable($paramName, clone $args[$i]);
 				}
 
 				else if ($param instanceof RefParamContext) {					
 					$type = $param->type()->getText();
 					$expectedType = $this->getType($type);
 
-					if ($expectedType !== null && $args[$i]::class !== $expectedType) {
-						$visitor->output .= $visitor->errorRepo->addSemantic("Type mismatch for parameter " . ($i + 1) . ": expected $type",
+					if ($expectedType !== null && $expectedType !== "Unknown type"){
+						if ($expectedType === "ArrayValue") {
+							if (!($args[$i] instanceof ArrayValue)) {
+								$visitor->output .= $visitor->errorRepo->addSemantic("Type mismatch for parameter " . ($i + 1) . ": expected $type",
+									$context->expr($i)->start->getLine(), $context->expr($i)->start->getCharPositionInLine() + 1
+								);
+								return new VoidValue();
+							}
+							if ($args[$i]->type !== $type) {
+								$visitor->output .= $visitor->errorRepo->addSemantic("Type mismatch for parameter " . ($i + 1) . ": expected $type",
+									$context->expr($i)->start->getLine(), $context->expr($i)->start->getCharPositionInLine() + 1
+								);
+								return new VoidValue();
+							}
+						}
+	
+						if ($args[$i]::class !== $expectedType) {
+							$visitor->output .= $visitor->errorRepo->addSemantic("Type mismatch for parameter " . ($i + 1) . ": expected $type",
+								$context->expr($i)->start->getLine(), $context->expr($i)->start->getCharPositionInLine() + 1
+							);
+							return new VoidValue();
+						}
+	
+						$paramName = $param->ID()->getText();
+						$newEnv->declareVariable($paramName, $args[$i]);
+					}
+					else {
+						$visitor->output .= $visitor->errorRepo->addSemantic("Unknown type for parameter " . ($i + 1) . ": $type",
 							$context->expr($i)->start->getLine(), $context->expr($i)->start->getCharPositionInLine() + 1
 						);
 						return new VoidValue();
-
 					}
-
-					$paramName = $param->ID()->getText();
-					$newEnv->declareVariable($paramName, $args[$i]);
 				}
 				
-				if (!($param instanceof ValueParamContext) && !($param instanceof RefParamContext)) {
+				else {
 					$visitor->output .= $visitor->errorRepo->addSemantic("Invalid parameter type",
 						$param->start->getLine(), $param->start->getCharPositionInLine() + 1
 					);

@@ -169,6 +169,26 @@ interface GolampiVisitor extends ParseTreeVisitor
 	public function visitForStmt(Context\ForStmtContext $context);
 
 	/**
+	 * Visit a parse tree produced by the `WhileStmt` labeled alternative
+	 * in {@see GolampiParser::stmt()}.
+	 *
+	 * @param Context\WhileStmtContext $context The parse tree.
+	 *
+	 * @return mixed The visitor result.
+	 */
+	public function visitWhileStmt(Context\WhileStmtContext $context);
+
+	/**
+	 * Visit a parse tree produced by the `InfiniteForStmt` labeled alternative
+	 * in {@see GolampiParser::stmt()}.
+	 *
+	 * @param Context\InfiniteForStmtContext $context The parse tree.
+	 *
+	 * @return mixed The visitor result.
+	 */
+	public function visitInfiniteForStmt(Context\InfiniteForStmtContext $context);
+
+	/**
 	 * Visit a parse tree produced by the `ContinueStmt` labeled alternative
 	 * in {@see GolampiParser::stmt()}.
 	 *
@@ -287,6 +307,16 @@ interface GolampiVisitor extends ParseTreeVisitor
 	public function visitInt(Context\IntContext $context);
 
 	/**
+	 * Visit a parse tree produced by the `Nil` labeled alternative
+	 * in {@see GolampiParser::expr()}.
+	 *
+	 * @param Context\NilContext $context The parse tree.
+	 *
+	 * @return mixed The visitor result.
+	 */
+	public function visitNil(Context\NilContext $context);
+
+	/**
 	 * Visit a parse tree produced by the `Float` labeled alternative
 	 * in {@see GolampiParser::expr()}.
 	 *
@@ -295,6 +325,16 @@ interface GolampiVisitor extends ParseTreeVisitor
 	 * @return mixed The visitor result.
 	 */
 	public function visitFloat(Context\FloatContext $context);
+
+	/**
+	 * Visit a parse tree produced by the `ArrayExpr` labeled alternative
+	 * in {@see GolampiParser::expr()}.
+	 *
+	 * @param Context\ArrayExprContext $context The parse tree.
+	 *
+	 * @return mixed The visitor result.
+	 */
+	public function visitArrayExpr(Context\ArrayExprContext $context);
 
 	/**
 	 * Visit a parse tree produced by the `MulDivMod` labeled alternative
@@ -325,16 +365,6 @@ interface GolampiVisitor extends ParseTreeVisitor
 	 * @return mixed The visitor result.
 	 */
 	public function visitAnd(Context\AndContext $context);
-
-	/**
-	 * Visit a parse tree produced by the `ArrayLiteralExpr` labeled alternative
-	 * in {@see GolampiParser::expr()}.
-	 *
-	 * @param Context\ArrayLiteralExprContext $context The parse tree.
-	 *
-	 * @return mixed The visitor result.
-	 */
-	public function visitArrayLiteralExpr(Context\ArrayLiteralExprContext $context);
 
 	/**
 	 * Visit a parse tree produced by the `Assign` labeled alternative
@@ -387,6 +417,26 @@ interface GolampiVisitor extends ParseTreeVisitor
 	public function visitRune(Context\RuneContext $context);
 
 	/**
+	 * Visit a parse tree produced by the `ArrayLiteralExpr` labeled alternative
+	 * in {@see GolampiParser::arrayExp()}.
+	 *
+	 * @param Context\ArrayLiteralExprContext $context The parse tree.
+	 *
+	 * @return mixed The visitor result.
+	 */
+	public function visitArrayLiteralExpr(Context\ArrayLiteralExprContext $context);
+
+	/**
+	 * Visit a parse tree produced by the `ArrayLiteral` labeled alternative
+	 * in {@see GolampiParser::array()}.
+	 *
+	 * @param Context\ArrayLiteralContext $context The parse tree.
+	 *
+	 * @return mixed The visitor result.
+	 */
+	public function visitArrayLiteral(Context\ArrayLiteralContext $context);
+
+	/**
 	 * Visit a parse tree produced by the `FuncCall` labeled alternative
 	 * in {@see GolampiParser::call()}.
 	 *
@@ -414,6 +464,15 @@ interface GolampiVisitor extends ParseTreeVisitor
 	 * @return mixed The visitor result.
 	 */
 	public function visitExpList(Context\ExpListContext $context);
+
+	/**
+	 * Visit a parse tree produced by {@see GolampiParser::arrayList()}.
+	 *
+	 * @param Context\ArrayListContext $context The parse tree.
+	 *
+	 * @return mixed The visitor result.
+	 */
+	public function visitArrayList(Context\ArrayListContext $context);
 
 	/**
 	 * Visit a parse tree produced by {@see GolampiParser::asgnOp()}.

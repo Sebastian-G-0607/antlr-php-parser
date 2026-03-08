@@ -73,7 +73,7 @@ function App() {
         inherit: true,
         rules: [],
         colors: {
-          'editor.background': '#22222eff',
+          'editor.background': '#1d1d20',
         },
       });
 
@@ -159,8 +159,8 @@ function App() {
     return escaped
       // Patrón: nombreComando -> texto
       .replace(/^(\w+)\s*-&gt;\s*(.*)$/gm, '<span style="color: #aaa0bc; font-weight: bold;">$1</span> <span style="color: #8898a8;">-&gt;</span> <span style="color: #92b4a0;">$2</span>')
-      // Errores (líneas que contienen "error" o "Error")
-      .replace(/(.*[Ee]rror.*)/g, '<span style="color: #c49498;">$1</span>')
+      // Errores (líneas que comienzan con "error" o "Error")
+      .replace(/^([Ee]rror.*)$/gm, '<span style="color: #c49498;">$1</span>')
       // Éxito (líneas que contienen "success" o "successfully")
       .replace(/(.*[Ss]uccessfully.*)/g, '<span style="color: #92b4a0;">$1</span>')
       // Prompt >>
@@ -173,7 +173,7 @@ function App() {
         <div className="toolbar-left">
           <input
             type="file"
-            accept=".smia"
+            accept=".*"
             id="file-upload"
             style={{ display: 'none' }}
             onChange={handleLoadFile}

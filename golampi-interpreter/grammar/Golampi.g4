@@ -29,7 +29,9 @@ stmt            : expr                                                  # ExprSt
                 | '{' inst* '}'                                         # BlockStmt
                 | 'if' expr stmt ('else' stmt)?                         # IfStmt
                 | 'switch' expr '{' case* 'default' ':' inst* '}'       # SwitchStmt
-                | 'for' (forInit)? (';' expr)? (';' expr)?  inst*       # ForStmt
+                | 'for' (forInit) ';' expr ';' expr  '{' inst* '}'      # ForStmt
+                | 'for' expr '{' inst* '}'                              # WhileStmt
+                | 'for' '{' inst* '}'                                   # InfiniteForStmt
                 | 'continue'    					# ContinueStmt
                 | 'break'    						# BreakStmt
                 | 'return' expList?    		                        # ReturnStmt
@@ -56,8 +58,15 @@ expr    : '-' expr                              # Negate
         | BOOL                                  # Bool
         | STRING                                # String
         | RUNE                                  # Rune
+        | NIL                                   # Nil
         | ID                                    # Id
-        | type? '{' expList '}'                 # ArrayLiteralExpr
+        | arrayExp                              # ArrayExpr
+        ;
+
+arrayExp : type array                           # ArrayLiteralExpr
+         ;
+
+array   : '{' (expList | arrayList) ','? '}'    # ArrayLiteral
         ;
 
 call    : '(' expList? ')'	                # FuncCall
@@ -66,6 +75,9 @@ call    : '(' expList? ')'	                # FuncCall
 
 expList : expr (',' expr)*
         ;
+
+arrayList : array (',' array)*
+          ;
 
 asgnOp  : '='
         | '+='
@@ -81,12 +93,16 @@ primitive : 'int'
           | 'string'  
           ;
 
+BOOL    : 'true' | 'false'
+        ;
+
+NIL     : 'nil'
+        ;
+
 type    : primitive                             # PrimitiveType
         | ('[' expr ']')+ primitive             # ArrayTypeAlt
         ;
 
-BOOL    : 'true' | 'false'
-        ;
 
 ID      : [a-zA-Z_][a-zA-Z0-9_]*
         ;

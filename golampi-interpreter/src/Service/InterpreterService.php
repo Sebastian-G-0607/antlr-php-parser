@@ -13,6 +13,9 @@ class InterpreterService
         $errorRepo = new ErrorsTable();
 
         try {
+            // Normalizar paquetes estilo Go (fmt.Println → fmtPrintln, etc.)
+            $code = $this->normalizePackageCalls($code);
+
             // Análisis Léxico
             $input = InputStream::fromString($code);
             $lexer = new GolampiLexer($input);
@@ -80,5 +83,81 @@ class InterpreterService
             'errors'      => $errorRepo->toArray(),
             'environment' => isset($globalEnv) ? $globalEnv->variables : [],
         ];
+    }
+
+    private function normalizePackageCalls(string $code): string
+    {
+        // Paquetes soportados y sus funciones registradas
+        $packages = ['fmt'];
+
+        $result  = '';
+        $len     = strlen($code);
+        $i       = 0;
+
+        while ($i < $len) {
+            // Saltar cadenas de doble comilla sin modificarlas
+            if ($code[$i] === '"') {
+                $result .= $code[$i++];
+                while ($i < $len) {
+                    if ($code[$i] === '\\' && $i + 1 < $len) {
+                        $result .= $code[$i] . $code[$i + 1];
+                        $i += 2;
+                        continue;
+                    }
+                    $result .= $code[$i];
+                    if ($code[$i++] === '"') break;
+                }
+                continue;
+            }
+
+            // Saltar comentarios de línea
+            if ($i + 1 < $len && $code[$i] === '/' && $code[$i + 1] === '/') {
+                while ($i < $len && $code[$i] !== "\n") {
+                    $result .= $code[$i++];
+                }
+                continue;
+            }
+
+            // Saltar comentarios de bloque
+            if ($i + 1 < $len && $code[$i] === '/' && $code[$i + 1] === '*') {
+                $result .= $code[$i] . $code[$i + 1];
+                $i += 2;
+                while ($i + 1 < $len && !($code[$i] === '*' && $code[$i + 1] === '/')) {
+                    $result .= $code[$i++];
+                }
+                if ($i + 1 < $len) {
+                    $result .= $code[$i] . $code[$i + 1];
+                    $i += 2;
+                }
+                continue;
+            }
+
+            // Intentar matchear pkg.Func
+            $matched = false;
+            foreach ($packages as $pkg) {
+                $plen = strlen($pkg);
+                if (substr($code, $i, $plen + 1) === $pkg . '.') {
+                    // Verificar que hay un identificador después del punto
+                    $j = $i + $plen + 1;
+                    if ($j < $len && ctype_alpha($code[$j])) {
+                        $funcName = '';
+                        while ($j < $len && (ctype_alnum($code[$j]) || $code[$j] === '_')) {
+                            $funcName .= $code[$j++];
+                        }
+                        // Reemplazar fmt.Println → fmtPrintln
+                        $result  .= $pkg . $funcName;
+                        $i        = $j;
+                        $matched  = true;
+                        break;
+                    }
+                }
+            }
+
+            if (!$matched) {
+                $result .= $code[$i++];
+            }
+        }
+
+        return $result;
     }
 }

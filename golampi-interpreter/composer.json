@@ -13,5 +13,10 @@
             "src/Interpreter/Visitor/",
             "src/Service/"
         ]
+    },
+    "config": {
+        "allow-plugins": {
+            "php-http/discovery": true
+        }
     }
 }

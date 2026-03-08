@@ -62,6 +62,16 @@ class RuneConstValue extends RuneValue implements ConstWrapper {
 
 class MultipleReturnValue extends ValueWrapper {
     public function __construct(public array $value) {}
+
+    public function __clone(): void
+    {
+        // Hacer una copia profunda de todos los valores en el array
+        foreach ($this->value as $key => $val) {
+            if ($val instanceof ValueWrapper) {
+                $this->value[$key] = clone $val;
+            }
+        }
+    }
 }
 
 class NilValue extends ValueWrapper {
@@ -78,8 +88,25 @@ class FunctionValue extends ValueWrapper {
 
 class InstanceValue extends ValueWrapper {
     public function __construct(public Instance $instance) {}
+
+    public function __clone(): void
+    {
+        // Hacer una copia profunda del objeto Instance
+        $this->instance = clone $this->instance;
+    }
 }
 
 class ArrayValue extends ValueWrapper {
     public function __construct(public Instance $array, public string $type) {}
+
+    public function isMultiDimensional(): bool
+    {
+        return preg_match('/^(?:\[\d+\]\s*){2,}\w+$/', $this->type) === 1;
+    }
+
+    public function __clone(): void
+    {
+        // Hacer una copia profunda del objeto Instance para evitar compartir referencias
+        $this->array = clone $this->array;
+    }
 }

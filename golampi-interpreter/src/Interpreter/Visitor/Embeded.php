@@ -77,21 +77,48 @@ class Len implements Invocable
     public function invoke(array $args, InterpreterVisitor $visitor, ?ExpListContext $context = null): ValueWrapper
     {
         if (sizeof($args) == 0) {
-            throw new Exception("len requires exactly one argument");
+            $line = 0; $col = 0;
+            if ($context !== null) {
+                $tok = $context->getStart();
+                $line = $tok->getLine();
+                $col  = $tok->getCharPositionInLine() + 1;
+            }
+            $visitor->output .= $visitor->errorRepo->addSemantic("len requires exactly one argument", $line, $col);
+            return new NilValue();
         }
 
         $arg = $args[0];
 
         if ($arg instanceof StringValue) {
             return new IntValue(mb_strlen($arg->value));
-        } //else if ($arg instanceof ArrayValue) {
-            //lógica;
-        //}
-        else {
-            throw new \Exception("len: unsupported value type " . get_class($arg));
+        } else if ($arg instanceof ArrayValue) {
+            if (!($arg->isMultiDimensional())) {
+                return new IntValue(count($arg->array->Properties));
+            } else {
+                $line = 0; $col = 0;
+                if ($context !== null) {
+                    $tok = $context->getStart();
+                    $line = $tok->getLine();
+                    $col  = $tok->getCharPositionInLine() + 1;
+                }
+                $visitor->output .= $visitor->errorRepo->addSemantic("Cannot get length of multi-dimensional array", $line, $col);
+                return new NilValue();
+            }
         }
-
-        return new IntValue(0);
+        else {
+            $line = 0; $col = 0;
+            if ($context !== null && method_exists($context, 'expr') && $context->expr() !== null && count($context->expr()) > 0) {
+                $tok = $context->expr(0)->getStart();
+                $line = $tok->getLine();
+                $col  = $tok->getCharPositionInLine() + 1;
+            } elseif ($context !== null) {
+                $tok = $context->getStart();
+                $line = $tok->getLine();
+                $col  = $tok->getCharPositionInLine() + 1;
+            }
+            $visitor->output .= $visitor->errorRepo->addSemantic("len: unsupported value type " . get_class($arg), $line, $col);
+            return new NilValue();
+        }
     }
 }
 
@@ -108,7 +135,14 @@ class Now implements Invocable
             return new StringValue(date('Y-m-d H:i:s'));
         }
 
-        throw new Exception("now does not take any arguments");
+        $line = 0; $col = 0;
+        if ($context !== null) {
+            $tok = $context->getStart();
+            $line = $tok->getLine();
+            $col  = $tok->getCharPositionInLine() + 1;
+        }
+        $visitor->output .= $visitor->errorRepo->addSemantic("now does not take any arguments", $line, $col);
+        return new NilValue();
     }
 }
 
@@ -122,7 +156,14 @@ class Substr implements Invocable
     public function invoke(array $args, InterpreterVisitor $visitor, ?ExpListContext $context = null): ValueWrapper
     {
         if (sizeof($args) !== 3) {
-            throw new Exception("substr requires exactly three arguments");
+            $line = 0; $col = 0;
+            if ($context !== null) {
+                $tok = $context->getStart();
+                $line = $tok->getLine();
+                $col  = $tok->getCharPositionInLine() + 1;
+            }
+            $visitor->output .= $visitor->errorRepo->addSemantic("substr requires exactly three arguments", $line, $col);
+            return new NilValue();
         }
 
         $str = $args[0];
@@ -130,7 +171,18 @@ class Substr implements Invocable
         $length = $args[2];
 
         if (!($str instanceof StringValue) || !($start instanceof IntValue) || !($length instanceof IntValue)) {
-            throw new Exception("substr: invalid argument types");
+            $line = 0; $col = 0;
+            if ($context !== null && method_exists($context, 'expr') && $context->expr() !== null && count($context->expr()) > 0) {
+                $tok = $context->expr(0)->getStart();
+                $line = $tok->getLine();
+                $col  = $tok->getCharPositionInLine() + 1;
+            } elseif ($context !== null) {
+                $tok = $context->getStart();
+                $line = $tok->getLine();
+                $col  = $tok->getCharPositionInLine() + 1;
+            }
+            $visitor->output .= $visitor->errorRepo->addSemantic("substr: invalid argument types", $line, $col);
+            return new NilValue();
         }
 
         return new StringValue(mb_substr($str->value, $start->value, $length->value));
@@ -148,13 +200,31 @@ class TypeOf implements Invocable
     public function invoke(array $args, InterpreterVisitor $visitor, ?ExpListContext $context = null): ValueWrapper
     {
         if (sizeof($args) !== 1) {
-            throw new Exception("typeOf requires exactly one argument");
+            $line = 0; $col = 0;
+            if ($context !== null) {
+                $tok = $context->getStart();
+                $line = $tok->getLine();
+                $col  = $tok->getCharPositionInLine() + 1;
+            }
+            $visitor->output .= $visitor->errorRepo->addSemantic("typeOf requires exactly one argument", $line, $col);
+            return new NilValue();
         }
 
         $arg = $args[0];
 
         if (!($arg instanceof ValueWrapper)) {
-            throw new Exception("typeOf: invalid argument type");
+            $line = 0; $col = 0;
+            if ($context !== null && method_exists($context, 'expr') && $context->expr() !== null && count($context->expr()) > 0) {
+                $tok = $context->expr(0)->getStart();
+                $line = $tok->getLine();
+                $col  = $tok->getCharPositionInLine() + 1;
+            } elseif ($context !== null) {
+                $tok = $context->getStart();
+                $line = $tok->getLine();
+                $col  = $tok->getCharPositionInLine() + 1;
+            }
+            $visitor->output .= $visitor->errorRepo->addSemantic("typeOf: invalid argument type", $line, $col);
+            return new NilValue();
         }
 
         return new StringValue($this->resolveType(get_class($arg)));
