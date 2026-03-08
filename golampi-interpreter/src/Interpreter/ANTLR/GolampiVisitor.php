@@ -257,6 +257,16 @@ interface GolampiVisitor extends ParseTreeVisitor
 	public function visitOr(Context\OrContext $context);
 
 	/**
+	 * Visit a parse tree produced by the `PostDec` labeled alternative
+	 * in {@see GolampiParser::expr()}.
+	 *
+	 * @param Context\PostDecContext $context The parse tree.
+	 *
+	 * @return mixed The visitor result.
+	 */
+	public function visitPostDec(Context\PostDecContext $context);
+
+	/**
 	 * Visit a parse tree produced by the `AddSub` labeled alternative
 	 * in {@see GolampiParser::expr()}.
 	 *
@@ -327,6 +337,16 @@ interface GolampiVisitor extends ParseTreeVisitor
 	public function visitFloat(Context\FloatContext $context);
 
 	/**
+	 * Visit a parse tree produced by the `Not` labeled alternative
+	 * in {@see GolampiParser::expr()}.
+	 *
+	 * @param Context\NotContext $context The parse tree.
+	 *
+	 * @return mixed The visitor result.
+	 */
+	public function visitNot(Context\NotContext $context);
+
+	/**
 	 * Visit a parse tree produced by the `ArrayExpr` labeled alternative
 	 * in {@see GolampiParser::expr()}.
 	 *
@@ -365,6 +385,16 @@ interface GolampiVisitor extends ParseTreeVisitor
 	 * @return mixed The visitor result.
 	 */
 	public function visitAnd(Context\AndContext $context);
+
+	/**
+	 * Visit a parse tree produced by the `PostInc` labeled alternative
+	 * in {@see GolampiParser::expr()}.
+	 *
+	 * @param Context\PostIncContext $context The parse tree.
+	 *
+	 * @return mixed The visitor result.
+	 */
+	public function visitPostInc(Context\PostIncContext $context);
 
 	/**
 	 * Visit a parse tree produced by the `Assign` labeled alternative

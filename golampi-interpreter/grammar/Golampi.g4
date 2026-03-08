@@ -44,6 +44,7 @@ case    : 'case' expr (',' expr)* ':' inst*
         ;
 
 expr    : '-' expr                              # Negate
+        | '!' expr                              # Not
     	| expr call+			        # Callee
         | expr op=('*'|'/'|'%') expr            # MulDivMod
         | expr op=('+'|'-') expr                # AddSub
@@ -52,6 +53,8 @@ expr    : '-' expr                              # Negate
         | expr op='&&' expr                     # And
         | expr op='||' expr                     # Or
         | <assoc=right> expr asgnOp expr        # Assign
+        | expr '++'                             # PostInc
+        | expr '--'                             # PostDec
         | '(' expr ')'                          # Parens
         | INT                                   # Int
         | FLOAT                                 # Float

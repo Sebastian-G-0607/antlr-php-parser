@@ -24,6 +24,9 @@ use Context\ArrayLiteralContext;
 use Context\ArrayListContext;
 use Context\ArrayTypeAltContext;
 use Context\ArrayAccessContext;
+use Context\NotContext;
+use Context\PostIncContext;
+use Context\PostDecContext;
 use LanguageArray;
 
 trait ExpresionesHandler
@@ -312,6 +315,150 @@ trait ExpresionesHandler
     public function visitParens(ParensContext $context): ValueWrapper
     {
         return $this->visit($context->expr());
+    }
+
+    public function visitNot(NotContext $context): ValueWrapper
+    {
+        $value = $this->visit($context->expr());
+
+        if ($value instanceof BoolValue) {
+            return new BoolValue(!$value->value);
+        }
+
+        $token = $context->getStart();
+        $this->output .= $this->errorRepo->addSemantic(
+            "Operator '!' requires a bool operand, got " . $this->resolveType(get_class($value)),
+            $token->getLine(), $token->getCharPositionInLine() + 1
+        );
+        return new NilValue();
+    }
+
+    public function visitPostInc(PostIncContext $context): ValueWrapper
+    {
+        return $this->applyPostfixOp($context->expr(), '++', $context->getStart());
+    }
+
+    public function visitPostDec(PostDecContext $context): ValueWrapper
+    {
+        return $this->applyPostfixOp($context->expr(), '--', $context->getStart());
+    }
+
+    private function applyPostfixOp(
+        \Antlr\Antlr4\Runtime\ParserRuleContext $target,
+        string $op,
+        \Antlr\Antlr4\Runtime\Token $token
+    ): ValueWrapper {
+        if ($target instanceof IdContext) {
+            $name     = $target->ID()->getText();
+            $varToken = $target->getStart();
+
+            try {
+                $current = $this->currentEnvironment->getVariable($name, $varToken);
+            } catch (SemanticError $e) {
+                $this->output .= $this->errorRepo->addSemantic(
+                    "Variable '$name' not found",
+                    $varToken->getLine(), $varToken->getCharPositionInLine() + 1
+                );
+                return new NilValue();
+            }
+
+            if ($current instanceof ConstWrapper) {
+                $this->output .= $this->errorRepo->addSemantic(
+                    "Cannot apply '$op' to a constant",
+                    $varToken->getLine(), $varToken->getCharPositionInLine() + 1
+                );
+                return new NilValue();
+            }
+
+            if (!($current instanceof IntValue)) {
+                $this->output .= $this->errorRepo->addSemantic(
+                    "Operator '$op' requires an int operand, got " . $this->resolveType(get_class($current)),
+                    $varToken->getLine(), $varToken->getCharPositionInLine() + 1
+                );
+                return new NilValue();
+            }
+
+            $newValue = new IntValue($op === '++' ? $current->value + 1 : $current->value - 1);
+
+            try {
+                $this->currentEnvironment->assignVariable($name, $newValue, $varToken);
+            } catch (SemanticError $e) {
+                $this->output .= $this->errorRepo->addSemantic(
+                    "Variable '$name' not found",
+                    $varToken->getLine(), $varToken->getCharPositionInLine() + 1
+                );
+                return new NilValue();
+            }
+
+            return $newValue;
+        }
+
+        if ($target instanceof CalleeContext) {
+            $callee = $this->visit($target->expr());
+            $calls  = $target->call();
+
+            for ($i = 0; $i < count($calls); $i++) {
+                $call   = $calls[$i];
+                $isLast = ($i === count($calls) - 1);
+
+                if ($call instanceof ArrayAccessContext) {
+                    if (!($callee instanceof ArrayValue)) {
+                        $this->output .= $this->errorRepo->addSemantic(
+                            "Cannot index a non-array value: " . get_class($callee),
+                            $call->getStart()->getLine(), $call->getStart()->getCharPositionInLine() + 1
+                        );
+                        return new NilValue();
+                    }
+
+                    $index = $this->visit($call->expr());
+                    if (!($index instanceof IntValue)) {
+                        $this->output .= $this->errorRepo->addSemantic(
+                            "Array index must be an integer",
+                            $call->getStart()->getLine(), $call->getStart()->getCharPositionInLine() + 1
+                        );
+                        return new NilValue();
+                    }
+
+                    try {
+                        $element = $callee->array->Get((string)$index->value);
+                    } catch (\Exception $e) {
+                        $this->output .= $this->errorRepo->addSemantic(
+                            "Array index out of bounds: " . $index->value,
+                            $call->getStart()->getLine(), $call->getStart()->getCharPositionInLine() + 1
+                        );
+                        return new NilValue();
+                    }
+
+                    if ($isLast) {
+                        if (!($element instanceof IntValue)) {
+                            $this->output .= $this->errorRepo->addSemantic(
+                                "Operator '$op' requires an int operand, got " . $this->resolveType(get_class($element)),
+                                $call->getStart()->getLine(), $call->getStart()->getCharPositionInLine() + 1
+                            );
+                            return new NilValue();
+                        }
+                        $newValue = new IntValue($op === '++' ? $element->value + 1 : $element->value - 1);
+                        $callee->array->Set((string)$index->value, $newValue);
+                        return $newValue;
+                    }
+
+                    $callee = $element;
+                } else {
+                    // Función como lvalue — inválido
+                    $this->output .= $this->errorRepo->addSemantic(
+                        "Invalid operand for '$op': must be a variable or array element",
+                        $token->getLine(), $token->getCharPositionInLine() + 1
+                    );
+                    return new NilValue();
+                }
+            }
+        }
+
+        $this->output .= $this->errorRepo->addSemantic(
+            "Invalid operand for '$op': must be a variable or array element",
+            $token->getLine(), $token->getCharPositionInLine() + 1
+        );
+        return new NilValue();
     }
 
     // ── Negación unaria ────────────────────────────────────────
