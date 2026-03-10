@@ -148,6 +148,67 @@ function App() {
     monacoInstance.current?.setValue('');
   };
 
+  const handleSaveCode = () => {
+    const code = monacoInstance.current?.getValue();
+    if (!code) {
+      alert('No hay código para guardar');
+      return;
+    }
+
+    const blob = new Blob([code], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'programa.txt';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
+  const handleSaveConsole = () => {
+    if (!output) {
+      alert('No hay contenido en la consola para guardar');
+      return;
+    }
+
+    const blob = new Blob([output], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'console_output.txt';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
+  const handleViewErrors = async () => {
+    try {
+      const response = await fetch('http://localhost:8080/api/errors');
+      const html = await response.text();
+      
+      const blob = new Blob([html], { type: 'text/html' });
+      const url = URL.createObjectURL(blob);
+      window.open(url, '_blank');
+    } catch (error) {
+      alert(`Error al obtener los errores: ${error.message}`);
+    }
+  };
+
+  const handleViewSymbols = async () => {
+    try {
+      const response = await fetch('http://localhost:8080/api/simbols');
+      const html = await response.text();
+      
+      const blob = new Blob([html], { type: 'text/html' });
+      const url = URL.createObjectURL(blob);
+      window.open(url, '_blank');
+    } catch (error) {
+      alert(`Error al obtener la tabla de símbolos: ${error.message}`);
+    }
+  };
+
   const colorizeOutput = (text) => {
     // Escapar HTML para evitar inyección
     const escaped = text
@@ -178,6 +239,7 @@ function App() {
           <button className="btn execute-btn" onClick={handleExecute}>Execute</button>
           <button className="btn clear-editor-btn" onClick={handleClearEditor}>Clear Editor</button>
           <button className="btn clear-btn" onClick={handleClear}>Clear terminal</button>
+          <button className="btn save-code-btn" onClick={handleSaveCode}>Save Code</button>
         </div>
         <div className="toolbar-title">
           <span className="app-title">Golampi</span>
@@ -202,18 +264,44 @@ function App() {
         </div>
 
         <div className="right-sidebar">
-          {/* Files */}
-          <div className="sidebar-icon" title="Files">
+          {/* Save Console */}
+          <div className="sidebar-icon" title="Save Console" onClick={handleSaveConsole}>
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path>
               <polyline points="13 2 13 9 20 9"></polyline>
             </svg>
           </div>
-          {/* Search */}
-          <div className="sidebar-icon" title="Search">
+          {/* View Errors */}
+          <div className="sidebar-icon" title="View Errors" onClick={handleViewErrors}>
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="11" cy="11" r="8"></circle>
-              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="8" x2="12" y2="12"></line>
+              <line x1="12" y1="16" x2="12.01" y2="16"></line>
+            </svg>
+          </div>
+          {/* View Symbols Table */}
+          <div className="sidebar-icon" title="View Symbols" onClick={handleViewSymbols}>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="3" y="3" width="7" height="7"></rect>
+              <rect x="14" y="3" width="7" height="7"></rect>
+              <rect x="14" y="14" width="7" height="7"></rect>
+              <rect x="3" y="14" width="7" height="7"></rect>
+            </svg>
+          </div>
+          {/* Tree Structure */}
+          <div className="sidebar-icon" title="Tree Structure">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <line x1="12" y1="2" x2="12" y2="6"></line>
+              <line x1="12" y1="6" x2="4" y2="10"></line>
+              <line x1="12" y1="6" x2="20" y2="10"></line>
+              <circle cx="4" cy="10" r="1"></circle>
+              <circle cx="20" cy="10" r="1"></circle>
+              <line x1="4" y1="10" x2="4" y2="14"></line>
+              <line x1="20" y1="10" x2="20" y2="14"></line>
+              <circle cx="4" cy="14" r="1"></circle>
+              <circle cx="20" cy="14" r="1"></circle>
+              <line x1="12" y1="6" x2="12" y2="18"></line>
+              <circle cx="12" cy="2" r="1"></circle>
             </svg>
           </div>
           {/* Git Branch */}
@@ -223,21 +311,6 @@ function App() {
               <circle cx="18" cy="6" r="3"></circle>
               <circle cx="6" cy="18" r="3"></circle>
               <path d="M18 9a9 9 0 0 1-9 9"></path>
-            </svg>
-          </div>
-          {/* Debug */}
-          <div className="sidebar-icon" title="Run and Debug">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <polygon points="5 3 19 12 5 21 5 3"></polygon>
-            </svg>
-          </div>
-          {/* Extensions */}
-          <div className="sidebar-icon" title="Extensions">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <rect x="3" y="3" width="7" height="7"></rect>
-              <rect x="14" y="3" width="7" height="7"></rect>
-              <rect x="14" y="14" width="7" height="7"></rect>
-              <rect x="3" y="14" width="7" height="7"></rect>
             </svg>
           </div>
 
