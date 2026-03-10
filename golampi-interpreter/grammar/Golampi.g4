@@ -72,8 +72,15 @@ arrayExp : type array                           # ArrayLiteralExpr
 array   : '{' (expList | arrayList) ','? '}'    # ArrayLiteral
         ;
 
-call    : '(' expList? ')'	                # FuncCall
+call    : '(' argList? ')'	                # FuncCall
         | '[' expr ']'	                        # ArrayAccess
+        ;
+
+argList : arg (',' arg)*
+        ;
+
+arg     : '&' expr                              # RefArg
+        | expr                                  # ValArg
         ;
 
 expList : expr (',' expr)*

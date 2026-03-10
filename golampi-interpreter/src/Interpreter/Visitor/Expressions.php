@@ -17,7 +17,9 @@ use Context\StringContext;
 use Context\RuneContext;
 use Context\IdContext;
 use Context\CalleeContext;
-use Context\ExpListContext;
+use Context\ArgListContext;
+use Context\RefArgContext;
+use Context\ValArgContext;
 use Context\FuncCallContext;
 use Context\ArrayLiteralExprContext;
 use Context\ArrayLiteralContext;
@@ -98,7 +100,7 @@ trait ExpresionesHandler
                     );
                     return new NilValue();
                 }
-                $callee = $this->invokeFuncCall($callee->invocable, $call->expList());
+                $callee = $this->invokeFuncCall($callee->invocable, $call->argList());
             }
             else if ($call instanceof ArrayAccessContext) {
                 if ($callee instanceof ArrayValue){
@@ -143,14 +145,14 @@ trait ExpresionesHandler
         return $callee;
     }
 
-    public function invokeFuncCall(Invocable $invocable, ?ExpListContext $context): ValueWrapper
+    public function invokeFuncCall(Invocable $invocable, ?ArgListContext $context): ValueWrapper
     {
         $arguments = [];
 
         if ($context !== null)
         {
-            foreach ($context->expr() as $index => $expr) {
-                array_push($arguments, $this->visit($expr));
+            foreach ($context->arg() as $arg) {
+                array_push($arguments, $this->visit($arg->expr()));
             }
         }
         
@@ -177,10 +179,10 @@ trait ExpresionesHandler
 
     public function visitFuncCall(FuncCallContext $context)
     {
-        if ($context->expList() !== null) {
+        if ($context->argList() !== null) {
             $arguments = [];
-            foreach ($context->expList()->expr() as $expr) {
-                array_push($arguments, $this->visit($expr));
+            foreach ($context->argList()->arg() as $arg) {
+                array_push($arguments, $this->visit($arg->expr()));
             }
             return $arguments;
         }
@@ -208,7 +210,11 @@ trait ExpresionesHandler
 
             // Obtener el cuerpo del arreglo desde la regla array
             $arrayBody = $context->array();
-            return $this->getArray($arrayBody, $indexes, $arrayTypeCtx->primitive()->getText(), $context->type()->getText());
+            try {
+                return $this->getArray($arrayBody, $indexes, $arrayTypeCtx->primitive()->getText(), $context->type()->getText());
+            } catch (\RuntimeException $e) {
+                return new NilValue();
+            }
         }
         $this->output .= $this->errorRepo->addSemantic(
             "Array type is required for array literals",
@@ -231,7 +237,7 @@ trait ExpresionesHandler
                     "Expected expression list for innermost array",
                     $token->getLine(), $token->getCharPositionInLine() + 1
                 );
-                return new NilValue();
+                throw new \RuntimeException("Expected expression list for innermost array");
             }
 
             if ($indexes[0] !== count($arrayCtx->expList()->expr()))
@@ -241,7 +247,7 @@ trait ExpresionesHandler
                     "Expected " . $indexes[0] . " elements, got " . count($arrayCtx->expList()->expr()),
                     $token->getLine(), $token->getCharPositionInLine() + 1
                 );
-                return new NilValue();
+                throw new \RuntimeException("Array size mismatch");
             }
 
             $args = [];
@@ -253,7 +259,7 @@ trait ExpresionesHandler
                         "Expected type $type, got " . $this->resolveType(get_class($value)),
                         $token->getLine(), $token->getCharPositionInLine() + 1
                     );
-                    return new NilValue;
+                    throw new \RuntimeException("Array element type mismatch");
                 }
                 array_push($args, $value);
             }
@@ -279,7 +285,7 @@ trait ExpresionesHandler
                     "Expected nested array list for multidimensional array",
                     $token->getLine(), $token->getCharPositionInLine() + 1
                 );
-                return new NilValue();
+                throw new \RuntimeException("Expected nested array list for multidimensional array");
             }
 
             $innerArrays = $arrayCtx->arrayList()->array();
@@ -289,7 +295,7 @@ trait ExpresionesHandler
                     "Expected " . $indexes[0] . " elements, got " . count($innerArrays),
                     $token->getLine(), $token->getCharPositionInLine() + 1
                 );
-                return new NilValue();
+                throw new \RuntimeException("Multidimensional array size mismatch");
             }
 
             $args = [];
@@ -482,6 +488,8 @@ trait ExpresionesHandler
 
     public function visitAddSub(AddSubContext $context): ValueWrapper
     {
+        $iz = $context->expr(0)->getText();
+        $de = $context->expr(1)->getText();
         $left  = $this->visit($context->expr(0));
         $right = $this->visit($context->expr(1));
         $op    = $context->op->getText();

@@ -487,6 +487,35 @@ interface GolampiVisitor extends ParseTreeVisitor
 	public function visitArrayAccess(Context\ArrayAccessContext $context);
 
 	/**
+	 * Visit a parse tree produced by {@see GolampiParser::argList()}.
+	 *
+	 * @param Context\ArgListContext $context The parse tree.
+	 *
+	 * @return mixed The visitor result.
+	 */
+	public function visitArgList(Context\ArgListContext $context);
+
+	/**
+	 * Visit a parse tree produced by the `RefArg` labeled alternative
+	 * in {@see GolampiParser::arg()}.
+	 *
+	 * @param Context\RefArgContext $context The parse tree.
+	 *
+	 * @return mixed The visitor result.
+	 */
+	public function visitRefArg(Context\RefArgContext $context);
+
+	/**
+	 * Visit a parse tree produced by the `ValArg` labeled alternative
+	 * in {@see GolampiParser::arg()}.
+	 *
+	 * @param Context\ValArgContext $context The parse tree.
+	 *
+	 * @return mixed The visitor result.
+	 */
+	public function visitValArg(Context\ValArgContext $context);
+
+	/**
 	 * Visit a parse tree produced by {@see GolampiParser::expList()}.
 	 *
 	 * @param Context\ExpListContext $context The parse tree.

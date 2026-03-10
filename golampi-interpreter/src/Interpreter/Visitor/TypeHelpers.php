@@ -4,7 +4,6 @@ trait TypeHelpers
 {
     public function getType(string $type): string
     {
-        // support array types like "[5] int", "[10]string" or multi-dim "[3][2]int" via regex
         if (preg_match('/^(?:\[\d+\]\s*)+(\w+)$/', $type, $m)) {
             return ArrayValue::class;
         }
@@ -22,15 +21,9 @@ trait TypeHelpers
 
     public function defaultValue(string $type): ValueWrapper
     {
-        // handle array default like "[3] int" or multi-dim "[3][2]int"
-        // if (preg_match('/^(?:\[\d+\]\s*)+(\w+)$/', $type, $m)) {
-        //     $innerType = $m[1];
-        //     $languageClass = new LanguageClass("[]", [], null);
-        //     $instance = new Instance($languageClass, function(Instance $instance) {
-        //         return "[]";
-        //     });
-        //     return new ArrayValue($instance, $innerType);
-        // }
+        if (preg_match('/^(?:\[\d+\]\s*)+(\w+)$/', $type, $m)) {
+            return $this->buildDefaultArray($type);
+        }
 
         return match ($type) {
             "int" => new IntValue(0),
@@ -45,21 +38,6 @@ trait TypeHelpers
 
     public function constValue(string $type, $value): ValueWrapper
     {
-        // handle array constant like "[2] string" or multi-dim like "[2][3]string"
-        // if (preg_match('/^(?:\[\d+\]\s*)+(\w+)$/', $type, $m)) {
-        //     $innerType = $m[1];
-        //     $languageClass = new LanguageClass("[]", [], null);
-        //     $instance = new Instance($languageClass, function(Instance $instance) {
-        //         return "[]";
-        //     });
-        //     if (is_array($value)) {
-        //         foreach ($value as $i => $v) {
-        //             $instance->Set((string)$i, $v);
-        //         }
-        //     }
-        //     return new ArrayValue($instance, $innerType);
-        // }
-
         return match ($type) {
             "int" => new IntConstValue($value),
             "float" => new FloatConstValue($value),
@@ -69,6 +47,29 @@ trait TypeHelpers
             "nil" => new NilValue(),
             default => "Unknown type "
         };
+    }
+
+    public function buildDefaultArray(string $type): ArrayValue
+    {
+        preg_match('/^\[(\d+)\]\s*(.+)$/', $type, $m);
+        $size      = (int) $m[1];
+        $innerType = trim($m[2]);
+
+        $args = [];
+
+        if (preg_match('/^(?:\[\d+\]\s*)+\w+$/', $innerType)) {
+            for ($i = 0; $i < $size; $i++) {
+                $args[] = $this->buildDefaultArray($innerType);
+            }
+        } else {
+            for ($i = 0; $i < $size; $i++) {
+                $args[] = $this->defaultValue($innerType);
+            }
+        }
+
+        $arrayClass = new LanguageArray();
+        $arrayClass->SetType($type);
+        return $arrayClass->invoke($args, $this);
     }
 
     private function resolveType(string $type): string

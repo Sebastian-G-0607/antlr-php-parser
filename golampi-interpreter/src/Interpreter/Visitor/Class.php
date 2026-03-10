@@ -1,6 +1,6 @@
 <?php
 
-use Context\ExpListContext;
+use Context\ArgListContext;
 
 class LanguageClass implements Invocable
 {
@@ -29,7 +29,7 @@ class LanguageClass implements Invocable
         return 0;
     }
 
-    public function invoke(array $args, InterpreterVisitor $visitor, ?ExpListContext $context = null): ValueWrapper
+    public function invoke(array $args, InterpreterVisitor $visitor, ?ArgListContext $context = null): ValueWrapper
     {
         return new VoidValue();
     }

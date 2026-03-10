@@ -3,7 +3,9 @@
 use Context\FuncDclContext;
 use Context\RefParamContext;
 use Context\ValueParamContext;
-use Context\ExpListContext;
+use Context\ArgListContext;
+use Context\RefArgContext;
+use Context\ValArgContext;
 
 class ForeignFunction implements Invocable
 {
@@ -33,10 +35,10 @@ class ForeignFunction implements Invocable
 		return count($paramList->param());
 	}
 
-	public function invoke(array $args, InterpreterVisitor $visitor, ?ExpListContext $context = null): ValueWrapper
+	public function invoke(array $args, InterpreterVisitor $visitor, ?ArgListContext $context = null): ValueWrapper
 	{
 		$newEnv = new Environment($this->closure);
-		$beforeCallEnv = $this->closure;
+		$beforeCallEnv = $visitor->currentEnvironment;
 		$visitor->currentEnvironment = $newEnv;
 
 		$paramList = $this->node->paramList();
@@ -55,13 +57,13 @@ class ForeignFunction implements Invocable
 						if ($expectedType === "ArrayValue") {
 							if (!($args[$i] instanceof ArrayValue)) {
 								$visitor->output .= $visitor->errorRepo->addSemantic("Type mismatch for parameter " . ($i + 1) . ": expected $type",
-									$context->expr($i)->start->getLine(), $context->expr($i)->start->getCharPositionInLine() + 1
+									$context->arg($i)->expr()->start->getLine(), $context->arg($i)->expr()->start->getCharPositionInLine() + 1
 								);
 								return new VoidValue();
 							}
 							if ($args[$i]->type !== $type) {
 								$visitor->output .= $visitor->errorRepo->addSemantic("Type mismatch for parameter " . ($i + 1) . ": expected $type",
-									$context->expr($i)->start->getLine(), $context->expr($i)->start->getCharPositionInLine() + 1
+									$context->arg($i)->expr()->start->getLine(), $context->arg($i)->expr()->start->getCharPositionInLine() + 1
 								);
 								return new VoidValue();
 							}
@@ -69,23 +71,36 @@ class ForeignFunction implements Invocable
 	
 						if ($args[$i]::class !== $expectedType) {
 							$visitor->output .= $visitor->errorRepo->addSemantic("Type mismatch for parameter " . ($i + 1) . ": expected $type",
-								$context->expr($i)->start->getLine(), $context->expr($i)->start->getCharPositionInLine() + 1
+								$context->arg($i)->expr()->start->getLine(), $context->arg($i)->expr()->start->getCharPositionInLine() + 1
 							);
 							return new VoidValue();
 						}
 
 						$paramName = $param->ID()->getText();
-						$newEnv->declareVariable($paramName, clone $args[$i]);
+						$visitor->currentEnvironment->declareVariable($paramName, clone $args[$i]);
 					}
 					else {
 						$visitor->output .= $visitor->errorRepo->addSemantic("Unknown type for parameter " . ($i + 1) . ": $type",
-							$context->expr($i)->start->getLine(), $context->expr($i)->start->getCharPositionInLine() + 1
+							$context->arg($i)->expr()->start->getLine(), $context->arg($i)->expr()->start->getCharPositionInLine() + 1
 						);
 						return new VoidValue();
 					}
 				}
 
-				else if ($param instanceof RefParamContext) {					
+				else if ($param instanceof RefParamContext) {
+					// enforce that the caller must pass & for reference parameters
+					if ($context === null || !($context->arg($i) instanceof RefArgContext)) {
+						$argToken = ($context !== null)
+							? $context->arg($i)->expr()->start
+							: null;
+						$visitor->output .= $visitor->errorRepo->addSemantic(
+							"Parameter " . ($i + 1) . " must be passed by reference using '&'",
+							$argToken ? $argToken->getLine() : 0,
+							$argToken ? $argToken->getCharPositionInLine() + 1 : 0
+						);
+						return new VoidValue();
+					}
+
 					$type = $param->type()->getText();
 					$expectedType = $this->getType($type);
 
@@ -93,13 +108,13 @@ class ForeignFunction implements Invocable
 						if ($expectedType === "ArrayValue") {
 							if (!($args[$i] instanceof ArrayValue)) {
 								$visitor->output .= $visitor->errorRepo->addSemantic("Type mismatch for parameter " . ($i + 1) . ": expected $type",
-									$context->expr($i)->start->getLine(), $context->expr($i)->start->getCharPositionInLine() + 1
+									$context->arg($i)->expr()->start->getLine(), $context->arg($i)->expr()->start->getCharPositionInLine() + 1
 								);
 								return new VoidValue();
 							}
 							if ($args[$i]->type !== $type) {
 								$visitor->output .= $visitor->errorRepo->addSemantic("Type mismatch for parameter " . ($i + 1) . ": expected $type",
-									$context->expr($i)->start->getLine(), $context->expr($i)->start->getCharPositionInLine() + 1
+									$context->arg($i)->expr()->start->getLine(), $context->arg($i)->expr()->start->getCharPositionInLine() + 1
 								);
 								return new VoidValue();
 							}
@@ -107,17 +122,17 @@ class ForeignFunction implements Invocable
 	
 						if ($args[$i]::class !== $expectedType) {
 							$visitor->output .= $visitor->errorRepo->addSemantic("Type mismatch for parameter " . ($i + 1) . ": expected $type",
-								$context->expr($i)->start->getLine(), $context->expr($i)->start->getCharPositionInLine() + 1
+								$context->arg($i)->expr()->start->getLine(), $context->arg($i)->expr()->start->getCharPositionInLine() + 1
 							);
 							return new VoidValue();
 						}
 	
 						$paramName = $param->ID()->getText();
-						$newEnv->declareVariable($paramName, $args[$i]);
+						$visitor->currentEnvironment->declareVariable($paramName, $args[$i]);
 					}
 					else {
 						$visitor->output .= $visitor->errorRepo->addSemantic("Unknown type for parameter " . ($i + 1) . ": $type",
-							$context->expr($i)->start->getLine(), $context->expr($i)->start->getCharPositionInLine() + 1
+							$context->arg($i)->expr()->start->getLine(), $context->arg($i)->expr()->start->getCharPositionInLine() + 1
 						);
 						return new VoidValue();
 					}
@@ -147,16 +162,16 @@ class ForeignFunction implements Invocable
 						throw $ex;
 					}
 					if ($tipo !== null && $this->node->returnTypeList() !== null) {
-						$returnType = $this->node->returnTypeList()->type($index)->getText();
+						$returnTypeNode = $this->node->returnTypeList()->type($index);
+						$returnType = $returnTypeNode->getText();
 						if ($returnType !== null && $returnType !== $tipo) {
 							$visitor->output .= $visitor->errorRepo->addSemantic("Type mismatch in return value: expected " . $returnType,
-								$context->start->getLine(), $context->start->getCharPositionInLine() + 1
+								$returnTypeNode->start->getLine(), $returnTypeNode->start->getCharPositionInLine() + 1
 							);
 							return new NilValue();
 						}
 					}
 				}
-
 				return new MultipleReturnValue($e->values);
 			}
 			return new NilValue();

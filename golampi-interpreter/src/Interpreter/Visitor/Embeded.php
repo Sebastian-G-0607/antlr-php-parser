@@ -1,6 +1,6 @@
 <?php
 
-use Context\ExpListContext;
+use Context\ArgListContext;
 
 class Embeded
 {
@@ -21,7 +21,7 @@ class FmtPrint implements Invocable
         return -1;
     }
 
-    public function invoke(array $args, InterpreterVisitor $visitor, ?ExpListContext $context = null): ValueWrapper
+    public function invoke(array $args, InterpreterVisitor $visitor, ?ArgListContext $context = null): ValueWrapper
     {
         if (sizeof($args) == 0) {
             throw new Exception("fmt.Println requires at least one argument");
@@ -43,17 +43,17 @@ class FmtPrint implements Invocable
                 $output .= $arg->value;
             } elseif ($arg instanceof VoidValue) {
                 $visitor->output .= $visitor->errorRepo->addSemantic("fmtPrintln: cannot print void value",
-                    $context->expr($i)->start->getLine(), $context->expr($i)->start->getCharPositionInLine() + 1
+                    $context->arg($i)->expr()->start->getLine(), $context->arg($i)->expr()->start->getCharPositionInLine() + 1
                 );
             } elseif ($arg instanceof FunctionValue) {
                 $output .= $visitor->errorRepo->addSemantic("fmtPrintln: cannot print a function value '{$arg->name}'",
-                    $context->expr($i)->start->getLine(), $context->expr($i)->start->getCharPositionInLine() + 1
+                    $context->arg($i)->expr()->start->getLine(), $context->arg($i)->expr()->start->getCharPositionInLine() + 1
                 );
             } elseif ($arg instanceof NilValue) {
                 $output .= "nil";
             } else {
                 $visitor->output .= $visitor->errorRepo->addSemantic("fmtPrintln: unsupported value type " . get_class($arg),
-                    $context->expr($i)->start->getLine(), $context->expr($i)->start->getCharPositionInLine() + 1
+                    $context->arg($i)->expr()->start->getLine(), $context->arg($i)->expr()->start->getCharPositionInLine() + 1
                 );
             }
             $output .= " ";
@@ -74,7 +74,7 @@ class Len implements Invocable
         return 1;
     }
 
-    public function invoke(array $args, InterpreterVisitor $visitor, ?ExpListContext $context = null): ValueWrapper
+    public function invoke(array $args, InterpreterVisitor $visitor, ?ArgListContext $context = null): ValueWrapper
     {
         if (sizeof($args) == 0) {
             $line = 0; $col = 0;
@@ -107,8 +107,8 @@ class Len implements Invocable
         }
         else {
             $line = 0; $col = 0;
-            if ($context !== null && method_exists($context, 'expr') && $context->expr() !== null && count($context->expr()) > 0) {
-                $tok = $context->expr(0)->getStart();
+            if ($context !== null && method_exists($context, 'arg') && $context->arg() !== null && count($context->arg()) > 0) {
+                $tok = $context->arg(0)->expr()->getStart();
                 $line = $tok->getLine();
                 $col  = $tok->getCharPositionInLine() + 1;
             } elseif ($context !== null) {
@@ -129,7 +129,7 @@ class Now implements Invocable
         return 0;
     }
 
-    public function invoke(array $args, InterpreterVisitor $visitor, ?ExpListContext $context = null): ValueWrapper
+    public function invoke(array $args, InterpreterVisitor $visitor, ?ArgListContext $context = null): ValueWrapper
     {
         if (sizeof($args) === 0 || $args === null) {
             return new StringValue(date('Y-m-d H:i:s'));
@@ -153,7 +153,7 @@ class Substr implements Invocable
         return 3;
     }
 
-    public function invoke(array $args, InterpreterVisitor $visitor, ?ExpListContext $context = null): ValueWrapper
+    public function invoke(array $args, InterpreterVisitor $visitor, ?ArgListContext $context = null): ValueWrapper
     {
         if (sizeof($args) !== 3) {
             $line = 0; $col = 0;
@@ -172,8 +172,8 @@ class Substr implements Invocable
 
         if (!($str instanceof StringValue) || !($start instanceof IntValue) || !($length instanceof IntValue)) {
             $line = 0; $col = 0;
-            if ($context !== null && method_exists($context, 'expr') && $context->expr() !== null && count($context->expr()) > 0) {
-                $tok = $context->expr(0)->getStart();
+            if ($context !== null && method_exists($context, 'arg') && $context->arg() !== null && count($context->arg()) > 0) {
+                $tok = $context->arg(0)->expr()->getStart();
                 $line = $tok->getLine();
                 $col  = $tok->getCharPositionInLine() + 1;
             } elseif ($context !== null) {
@@ -197,7 +197,7 @@ class TypeOf implements Invocable
         return 1;
     }
 
-    public function invoke(array $args, InterpreterVisitor $visitor, ?ExpListContext $context = null): ValueWrapper
+    public function invoke(array $args, InterpreterVisitor $visitor, ?ArgListContext $context = null): ValueWrapper
     {
         if (sizeof($args) !== 1) {
             $line = 0; $col = 0;
@@ -214,8 +214,8 @@ class TypeOf implements Invocable
 
         if (!($arg instanceof ValueWrapper)) {
             $line = 0; $col = 0;
-            if ($context !== null && method_exists($context, 'expr') && $context->expr() !== null && count($context->expr()) > 0) {
-                $tok = $context->expr(0)->getStart();
+            if ($context !== null && method_exists($context, 'arg') && $context->arg() !== null && count($context->arg()) > 0) {
+                $tok = $context->arg(0)->expr()->getStart();
                 $line = $tok->getLine();
                 $col  = $tok->getCharPositionInLine() + 1;
             } elseif ($context !== null) {

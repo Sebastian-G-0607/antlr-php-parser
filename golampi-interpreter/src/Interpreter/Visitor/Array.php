@@ -1,6 +1,6 @@
 <?php
 
-use Context\ExpListContext;
+use Context\ArgListContext;
 
 class LanguageArray implements Invocable
 {
@@ -20,7 +20,7 @@ class LanguageArray implements Invocable
         return -1;
     }
 
-    public function invoke(array $args, InterpreterVisitor $visitor, ?ExpListContext $context = null): ValueWrapper
+    public function invoke(array $args, InterpreterVisitor $visitor, ?ArgListContext $context = null): ValueWrapper
     {
         $newInstance = new Instance($this->equivalentClass, function(Instance $instance) {
             $output = "[";
