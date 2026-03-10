@@ -157,6 +157,9 @@ class ForeignFunction implements Invocable
 				foreach($e->values as $index => $value) {
 					try{
 						$tipo = $this->resolveType($value::class);
+						if ($tipo === "array") {
+							$tipo = $value->type;
+						}
 					}
 					catch (\InvalidArgumentException $ex) {
 						throw $ex;
