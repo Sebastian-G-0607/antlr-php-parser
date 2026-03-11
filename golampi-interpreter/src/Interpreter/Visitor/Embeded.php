@@ -40,7 +40,7 @@ class FmtPrint implements Invocable
             } elseif ($arg instanceof BoolValue) {
                $output .= $arg->value ? 'true' : 'false';
             } elseif ($arg instanceof RuneValue) {
-                $output .= $arg->value;
+                $output .= ord($arg->value);
             } elseif ($arg instanceof VoidValue) {
                 $visitor->output .= $visitor->errorRepo->addSemantic("fmtPrintln: cannot print void value",
                     $context->arg($i)->expr()->start->getLine(), $context->arg($i)->expr()->start->getCharPositionInLine() + 1
