@@ -4,7 +4,6 @@ use Context\FuncDclContext;
 use Context\StartContext;
 use Context\VarDclContext;
 use Context\ConstDclContext;
-use ForeignFunction;
 
 class DeclarationVisitor extends GolampiBaseVisitor
 {
@@ -17,7 +16,7 @@ class DeclarationVisitor extends GolampiBaseVisitor
     public function __construct(
         public ErrorsTable $errorRepo
     ) {
-        $this->currentEnvironment = new Environment();
+        $this->currentEnvironment = new Environment(null, 'global');
     }
 
     public function visitStart(StartContext $ctx)
@@ -174,6 +173,17 @@ class DeclarationVisitor extends GolampiBaseVisitor
         }
 
         $this->functions[$name] = $ctx;
+
+        if ($name === "main") {
+            SymbolTable::addSymbol(
+                $name,
+                'function',
+                'global',
+                '',
+                $token->getLine(),
+                $token->getCharPositionInLine() + 1
+            );
+        }
 
         if ($name !== "main" && $ctx !== null){
             $foreignFunction = new ForeignFunction($ctx, $this->currentEnvironment);

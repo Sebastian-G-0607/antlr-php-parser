@@ -11,6 +11,9 @@ use Exception;
 
 class ParserController
 {
+    private const ERRORS_HTML_PATH = __DIR__ . '/../../outputs/errors.html';
+    private const SYMBOLS_HTML_PATH = __DIR__ . '/../../outputs/symbols.html';
+
     private Logger $logger;
 
     public function __construct()
@@ -93,6 +96,52 @@ class ParserController
             return $response
                 ->withHeader('Content-Type', 'application/json')
                 ->withStatus(500);
+        }
+    }
+
+    public function errorsHtml(Request $request, Response $response): Response
+    {
+        try {
+            if (!file_exists(self::ERRORS_HTML_PATH)) {
+                $interpreterService = new InterpreterService();
+                $interpreterService->writeEmptyErrorsReport();
+            }
+
+            $html = file_get_contents(self::ERRORS_HTML_PATH);
+            if ($html === false) {
+                return $this->errorResponse($response, 'No se pudo leer el archivo de errores', 500);
+            }
+
+            $response->getBody()->write($html);
+            return $response
+                ->withHeader('Content-Type', 'text/html; charset=UTF-8')
+                ->withStatus(200);
+        } catch (Exception $e) {
+            $this->logger->logException($e);
+            return $this->errorResponse($response, 'Error al obtener el reporte de errores', 500);
+        }
+    }
+
+    public function symbolsHtml(Request $request, Response $response): Response
+    {
+        try {
+            if (!file_exists(self::SYMBOLS_HTML_PATH)) {
+                $interpreterService = new InterpreterService();
+                $interpreterService->writeEmptySymbolsReport();
+            }
+
+            $html = file_get_contents(self::SYMBOLS_HTML_PATH);
+            if ($html === false) {
+                return $this->errorResponse($response, 'No se pudo leer el archivo de simbolos', 500);
+            }
+
+            $response->getBody()->write($html);
+            return $response
+                ->withHeader('Content-Type', 'text/html; charset=UTF-8')
+                ->withStatus(200);
+        } catch (Exception $e) {
+            $this->logger->logException($e);
+            return $this->errorResponse($response, 'Error al obtener el reporte de simbolos', 500);
         }
     }
 

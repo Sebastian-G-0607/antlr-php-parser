@@ -45,6 +45,8 @@ class InterpreterVisitor extends GolampiBaseVisitor
         }
         
         $mainCtx = $this->functions['main'];
+        $previousScope = $this->currentEnvironment->getScopeName();
+        $this->currentEnvironment->setScopeName('main');
 
         try {
             foreach ($mainCtx->inst() as $inst) {
@@ -62,6 +64,8 @@ class InterpreterVisitor extends GolampiBaseVisitor
         }
         catch (\Exception $e) {
             $this->output .= $this->errorRepo->addSemantic($e->getMessage(), 0, 0);
+        } finally {
+            $this->currentEnvironment->setScopeName($previousScope);
         }
     }
 
@@ -72,7 +76,7 @@ class InterpreterVisitor extends GolampiBaseVisitor
 
     public function visitBlockStmt(BlockStmtContext $context): ValueWrapper
     {
-        $newEnvironment = new Environment($this->currentEnvironment);
+        $newEnvironment = new Environment($this->currentEnvironment, Environment::nextScopeName('block'));
         $previousEnvironment = $this->currentEnvironment;
         $this->currentEnvironment = $newEnvironment;
 
@@ -419,7 +423,7 @@ class InterpreterVisitor extends GolampiBaseVisitor
 
     public function visitForStmt(ForStmtContext $context){
         $previousEnvironment = $this->currentEnvironment;
-        $this->currentEnvironment = new Environment($previousEnvironment);
+        $this->currentEnvironment = new Environment($previousEnvironment, Environment::nextScopeName('for'));
 
         $this->visit($context->forInit());
 
@@ -432,7 +436,7 @@ class InterpreterVisitor extends GolampiBaseVisitor
 
     public function visitWhileStmt(WhileStmtContext $context){
         $previousEnvironment = $this->currentEnvironment;
-        $this->currentEnvironment = new Environment($previousEnvironment);
+        $this->currentEnvironment = new Environment($previousEnvironment, Environment::nextScopeName('while'));
 
         $this->visitInnerWhile($context);
 
@@ -443,7 +447,7 @@ class InterpreterVisitor extends GolampiBaseVisitor
 
     public function visitInfiniteForStmt(InfiniteForStmtContext $context){
         $previousEnvironment = $this->currentEnvironment;
-        $this->currentEnvironment = new Environment($previousEnvironment);
+        $this->currentEnvironment = new Environment($previousEnvironment, Environment::nextScopeName('infinite_for'));
 
         $this->visitInnerInfiniteLoop($context);
 

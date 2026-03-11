@@ -198,7 +198,7 @@ function App() {
 
   const handleViewSymbols = async () => {
     try {
-      const response = await fetch('http://localhost:8080/api/simbols');
+      const response = await fetch('http://localhost:8080/api/symbols');
       const html = await response.text();
       
       const blob = new Blob([html], { type: 'text/html' });

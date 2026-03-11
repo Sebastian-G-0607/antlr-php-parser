@@ -3,14 +3,18 @@
 use Antlr\Antlr4\Runtime\CommonTokenStream;
 use Antlr\Antlr4\Runtime\Error\Listeners\DiagnosticErrorListener;
 use Antlr\Antlr4\Runtime\InputStream;
-use ErrorsTable;
 
 class InterpreterService
 {
+    private const ERRORS_HTML_PATH = __DIR__ . '/../../outputs/errors.html';
+    private const SYMBOLS_HTML_PATH = __DIR__ . '/../../outputs/symbols.html';
+
     public function interpret(string $code): array
     {
         $consoleOutput = "";
         $errorRepo = new ErrorsTable();
+        SymbolTable::clear();
+        Environment::resetScopeCounters();
 
         try {
             // Normalizar paquetes estilo Go (fmt.Println → fmtPrintln, etc.)
@@ -35,6 +39,8 @@ class InterpreterService
             // Si el árbol tiene muchos errores de sintaxis, no tiene
             // sentido hacer análisis semántico.
             if ($errorRepo->hasErrors()) {
+                $this->writeErrorsReport($errorRepo);
+                $this->writeSymbolsReport();
                 return [
                     'output' => $errorRepo->formatAllErrors(),
                     'errors' => $errorRepo->toArray(),
@@ -48,6 +54,8 @@ class InterpreterService
 
             // Si hay errores de tipos, variables duplicadas, etc., abortamos la ejecución
             if ($errorRepo->hasErrors()) {
+                $this->writeErrorsReport($errorRepo);
+                $this->writeSymbolsReport();
                 return [
                     'output' => $declarationsVisitor->output,
                     'errors' => $errorRepo->toArray(),
@@ -78,11 +86,36 @@ class InterpreterService
             $consoleOutput = (isset($visitor) ? $visitor->output : '') . $errorRepo->add(new InterpreterError(ErrorType::Fatal, $e->getMessage(), 0, 0));
         }
 
+        $this->writeErrorsReport($errorRepo);
+        $this->writeSymbolsReport();
+
         return [
             'output'      => $consoleOutput,
             'errors'      => $errorRepo->toArray(),
             'environment' => isset($globalEnv) ? $globalEnv->variables : [],
         ];
+    }
+
+    public function writeEmptyErrorsReport(): void
+    {
+        $emptyErrors = new ErrorsTable();
+        $this->writeErrorsReport($emptyErrors);
+    }
+
+    public function writeEmptySymbolsReport(): void
+    {
+        SymbolTable::clear();
+        $this->writeSymbolsReport();
+    }
+
+    private function writeErrorsReport(ErrorsTable $errorRepo): void
+    {
+        $errorRepo->writeHtmlReport(self::ERRORS_HTML_PATH, 'Golampi Errors Table');
+    }
+
+    private function writeSymbolsReport(): void
+    {
+        SymbolTable::writeHtmlReport(self::SYMBOLS_HTML_PATH, 'Golampi Symbols Table');
     }
 
     private function normalizePackageCalls(string $code): string

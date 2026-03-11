@@ -37,7 +37,7 @@ class ForeignFunction implements Invocable
 
 	public function invoke(array $args, InterpreterVisitor $visitor, ?ArgListContext $context = null): ValueWrapper
 	{
-		$newEnv = new Environment($this->closure);
+		$newEnv = new Environment($this->closure, Environment::nextScopeName($this->node->ID()->getText()));
 		$beforeCallEnv = $visitor->currentEnvironment;
 		$visitor->currentEnvironment = $newEnv;
 
@@ -77,7 +77,8 @@ class ForeignFunction implements Invocable
 						}
 
 						$paramName = $param->ID()->getText();
-						$visitor->currentEnvironment->declareVariable($paramName, clone $args[$i]);
+						$paramToken = $param->ID()->getSymbol();
+						$visitor->currentEnvironment->declareVariable($paramName, clone $args[$i], $paramToken);
 					}
 					else {
 						$visitor->output .= $visitor->errorRepo->addSemantic("Unknown type for parameter " . ($i + 1) . ": $type",
@@ -128,7 +129,8 @@ class ForeignFunction implements Invocable
 						}
 	
 						$paramName = $param->ID()->getText();
-						$visitor->currentEnvironment->declareVariable($paramName, $args[$i]);
+						$paramToken = $param->ID()->getSymbol();
+						$visitor->currentEnvironment->declareVariable($paramName, $args[$i], $paramToken);
 					}
 					else {
 						$visitor->output .= $visitor->errorRepo->addSemantic("Unknown type for parameter " . ($i + 1) . ": $type",

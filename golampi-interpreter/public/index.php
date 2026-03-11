@@ -106,6 +106,18 @@ $app->post('/parse', function (Request $request, Response $response) {
     return $controller->parse($request, $response);
 });
 
+// Endpoint para obtener tabla de errores en HTML
+$app->get('/errors', function (Request $request, Response $response) {
+    $controller = new ParserController();
+    return $controller->errorsHtml($request, $response);
+});
+
+// Endpoint para obtener tabla de simbolos en HTML
+$app->get('/symbols', function (Request $request, Response $response) {
+    $controller = new ParserController();
+    return $controller->symbolsHtml($request, $response);
+});
+
 // Ruta de prueba
 $app->get('/', function (Request $request, Response $response) {
     $data = [
@@ -113,7 +125,9 @@ $app->get('/', function (Request $request, Response $response) {
         'message' => 'API del Parser Golampi',
         'version' => '1.0.0',
         'endpoints' => [
-            'POST /api/parse' => 'Parsear e interpretar código'
+            'POST /api/parse' => 'Parsear e interpretar código',
+            'GET /api/errors' => 'Obtener reporte HTML de errores',
+            'GET /api/symbols' => 'Obtener reporte HTML de simbolos'
         ]
     ];
     $response->getBody()->write(json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));

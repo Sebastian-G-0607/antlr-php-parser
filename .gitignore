@@ -77,3 +77,5 @@ yarn.lock
 
 # antlr
 tree/
+
+outputs/

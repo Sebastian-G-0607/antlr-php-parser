@@ -6,10 +6,38 @@ class Environment
 {
     public array $variables = [];
     private ?Environment $parent;
+    private string $scopeName;
+    private static array $scopeCounters = [];
 
-    public function __construct(?Environment $parent = null)
+    public function __construct(?Environment $parent = null, string $scopeName = 'global')
     {
         $this->parent = $parent;
+        $this->scopeName = $scopeName;
+    }
+
+    public function getScopeName(): string
+    {
+        return $this->scopeName;
+    }
+
+    public function setScopeName(string $scopeName): void
+    {
+        $this->scopeName = $scopeName;
+    }
+
+    public static function nextScopeName(string $prefix): string
+    {
+        if (!isset(self::$scopeCounters[$prefix])) {
+            self::$scopeCounters[$prefix] = 0;
+        }
+
+        self::$scopeCounters[$prefix]++;
+        return $prefix . '_' . self::$scopeCounters[$prefix];
+    }
+
+    public static function resetScopeCounters(): void
+    {
+        self::$scopeCounters = [];
     }
 
     public function getVariable(string $id, Token $token): ValueWrapper
@@ -25,7 +53,7 @@ class Environment
         throw new SemanticError("Variable '$id' not found", $token);
     }
 
-    public function declareVariable(string $id, ValueWrapper $value, Token $token = null): void
+    public function declareVariable(string $id, ValueWrapper $value, ?Token $token = null): void
     {
         if (array_key_exists($id, $this->variables)) {
             if ($token !== null) {
@@ -33,6 +61,7 @@ class Environment
             }
         } else {
             $this->variables[$id] = $value;
+            SymbolTable::addFromDeclaration($id, $value, $this->scopeName, $token);
         }
     }
 
