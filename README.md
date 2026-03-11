@@ -53,9 +53,9 @@
 start           ::= decl+ EOF ;
 
 decl            ::= "var" ID ("," ID)* type ("=" expr ("," expr)*)?
-									| "const" ID type "=" expr
-									| "func" ID "(" paramList? ")" returnTypeList? "{" inst* "}"
-									| ID ("," ID)* ":=" expr ("," expr)* ;
+					| "const" ID type "=" expr
+					| "func" ID "(" paramList? ")" returnTypeList? "{" inst* "}"
+					| ID ("," ID)* ":=" expr ("," expr)* ;
 
 inst            ::= decl | stmt ;
 
@@ -65,34 +65,34 @@ param           ::= ID type | ID "*" type ;
 returnTypeList  ::= type | "(" type ("," type)* ")" ;
 
 stmt            ::= expr
-									| "{" inst* "}"
-									| "if" expr stmt ("else" stmt)?
-									| "switch" expr "{" case* "default" ":" inst* "}"
-									| "for" forInit ";" expr ";" expr "{" inst* "}"
-									| "for" expr "{" inst* "}"
-									| "for" "{" inst* "}"
-									| "continue"
-									| "break"
-									| "return" expList? ;
+					| "{" inst* "}"
+					| "if" expr stmt ("else" stmt)?
+					| "switch" expr "{" case* "default" ":" inst* "}"
+					| "for" forInit ";" expr ";" expr "{" inst* "}"
+					| "for" expr "{" inst* "}"
+					| "for" "{" inst* "}"
+					| "continue"
+					| "break"
+					| "return" expList? ;
 
 forInit         ::= decl | expr ;
 case            ::= "case" expr ("," expr)* ":" inst* ;
 
 expr            ::= "-" expr
-									| "!" expr
-									| expr call+
-									| expr ("*"|"/"|"%") expr
-									| expr ("+"|"-") expr
-									| expr ("<"|">"|"<="|">=") expr
-									| expr ("=="|"!=") expr
-									| expr "&&" expr
-									| expr "||" expr
-									| expr asgnOp expr
-									| expr "++"
-									| expr "--"
-									| "(" expr ")"
-									| INT | FLOAT | BOOL | STRING | RUNE | NIL | ID
-									| arrayExp ;
+                    | "!" expr
+					| expr call+
+					| expr ("*"|"/"|"%") expr
+					| expr ("+"|"-") expr
+					| expr ("<"|">"|"<="|">=") expr
+					| expr ("=="|"!=") expr
+					| expr "&&" expr
+					| expr "||" expr
+					| expr asgnOp expr
+					| expr "++"
+					| expr "--"
+					| "(" expr ")"
+					| INT | FLOAT | BOOL | STRING | RUNE | NIL | ID
+					| arrayExp ;
 
 arrayExp        ::= type array ;
 array           ::= "{" (expList | arrayList) ","? "}" ;
