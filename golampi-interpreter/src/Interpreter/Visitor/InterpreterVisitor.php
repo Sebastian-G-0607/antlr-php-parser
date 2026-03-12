@@ -470,9 +470,28 @@ class InterpreterVisitor extends GolampiBaseVisitor
 
         try {
             while ($condition->value) {
+                // foreach ($context->inst() as $inst) {
+                //     $this->visit($inst);
+                // }
+                // if ($context->expr(1) !== null) {
+                //     $this->visit($context->expr(1));
+                // }
+                // $condition = $this->visit($context->expr(0));
+
+                // 1. Crear entorno del bloque para esta iteración
+                $blockEnvironment = new Environment($this->currentEnvironment, Environment::nextScopeName('for_block'));
+                $prevEnvironment = $this->currentEnvironment;
+                $this->currentEnvironment = $blockEnvironment;
+
+                // 2. Visitar instrucciones del bloque
                 foreach ($context->inst() as $inst) {
                     $this->visit($inst);
                 }
+
+                // 3. Restaurar entorno ANTES del post-incremento
+                $this->currentEnvironment = $prevEnvironment;
+
+                // 4. Evaluar incremento y condición con el entorno original del for
                 if ($context->expr(1) !== null) {
                     $this->visit($context->expr(1));
                 }
@@ -505,9 +524,15 @@ class InterpreterVisitor extends GolampiBaseVisitor
 
         try{
             while ($condition->value) {
+                $blockEnvironment = new Environment($this->currentEnvironment, Environment::nextScopeName('while_block'));
+                $prevEnvironment = $this->currentEnvironment;
+                $this->currentEnvironment = $blockEnvironment;
+
                 foreach ($context->inst() as $inst) {
                     $this->visit($inst);
                 }
+
+                $this->currentEnvironment = $prevEnvironment;
                 $condition = $this->visit($context->expr());
             }
         }
@@ -524,9 +549,15 @@ class InterpreterVisitor extends GolampiBaseVisitor
         $initialEnvironment = $this->currentEnvironment;
         try {
             while (true) {
+                $blockEnvironment = new Environment($this->currentEnvironment, Environment::nextScopeName('infinite_for_block'));
+                $prevEnvironment = $this->currentEnvironment;
+                $this->currentEnvironment = $blockEnvironment;
+
                 foreach ($context->inst() as $inst) {
                     $this->visit($inst);
                 }
+
+                $this->currentEnvironment = $prevEnvironment;
             }
         } catch (BreakException $e) {
             $this->currentEnvironment = $initialEnvironment;
