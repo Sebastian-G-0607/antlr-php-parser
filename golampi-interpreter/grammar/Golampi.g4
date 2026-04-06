@@ -50,6 +50,7 @@ expr    : '-' expr                              # Negate
         | expr op=('+'|'-') expr                # AddSub
         | expr op=('<'|'>'|'<='|'>=') expr      # Relational
         | expr op=('=='|'!=') expr              # Equality
+        | expr op='^^' expr                     # Xor
         | expr op='&&' expr                     # And
         | expr op='||' expr                     # Or
         | <assoc=right> expr asgnOp expr        # Assign

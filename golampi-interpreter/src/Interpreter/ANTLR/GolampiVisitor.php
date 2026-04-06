@@ -397,6 +397,16 @@ interface GolampiVisitor extends ParseTreeVisitor
 	public function visitPostInc(Context\PostIncContext $context);
 
 	/**
+	 * Visit a parse tree produced by the `Xor` labeled alternative
+	 * in {@see GolampiParser::expr()}.
+	 *
+	 * @param Context\XorContext $context The parse tree.
+	 *
+	 * @return mixed The visitor result.
+	 */
+	public function visitXor(Context\XorContext $context);
+
+	/**
 	 * Visit a parse tree produced by the `Assign` labeled alternative
 	 * in {@see GolampiParser::expr()}.
 	 *

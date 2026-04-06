@@ -29,6 +29,7 @@ use Context\ArrayAccessContext;
 use Context\NotContext;
 use Context\PostIncContext;
 use Context\PostDecContext;
+use Context\XorContext;
 use LanguageArray;
 
 trait ExpresionesHandler
@@ -65,6 +66,22 @@ trait ExpresionesHandler
             $inner
         );
         return new StringValue($inner);
+    }
+
+    public function visitXor(XorContext $context): ValueWrapper
+    {
+        $left  = $this->visit($context->expr(0));
+        $right = $this->visit($context->expr(1));
+
+        if (!($left instanceof BoolValue) || !($right instanceof BoolValue)){
+            $token = $context->getStart();
+            $this->output .= $this->errorRepo->addSemantic("Expected bool arguments for XOR operation", $token->getLine(), $token->getCharPositionInLine() + 1);
+            return new NilValue();
+        }
+
+        $res = ($left->value xor $right->value);
+
+        return new BoolValue($res);
     }
 
     public function visitRune(RuneContext $context): ValueWrapper
